@@ -28,7 +28,7 @@ let borders: Promise<Country[]> | undefined;
  * winding as which side is inside: GeoJSON's counter-clockwise outer rings would
  * fill the rest of the sphere, so any polygon covering more than half is turned.
  */
-function loadBorders() {
+export function loadBorders() {
   borders ??= readFile(join(process.cwd(), "public/data/countries.geo.json"), "utf8").then(
     (text) => {
       const { features } = JSON.parse(text) as FeatureCollection<

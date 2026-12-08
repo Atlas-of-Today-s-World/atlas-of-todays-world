@@ -45,6 +45,8 @@ export async function generateMetadata({
     path: routes.explainer(slug),
     title: pageTitle(item.question),
     description: seoDescription(item),
+    // The picture is the explainer's own map (opengraph-image.tsx), not the site's default.
+    ownImage: true,
     type: "article",
     article: {
       published: item.published_at ?? undefined,
@@ -362,7 +364,7 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
             headline: item.question,
             description: seoDescription(item),
             abstract: item.short_answer || undefined,
-            images: [site.ogImage],
+            images: [`${routes.explainer(item.slug)}/opengraph-image`],
             published: item.published_at ?? undefined,
             modified: item.updated_at,
             locale,
