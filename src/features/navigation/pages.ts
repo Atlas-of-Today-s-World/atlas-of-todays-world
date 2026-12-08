@@ -22,6 +22,7 @@ export const FLAG_LABELS: Record<NavFlag, string> = {
 export const NAV_PAGE_CHOICES: readonly { label: string; href: string }[] = [
   { label: "Home (the globe)", href: routes.home },
   { label: "Entries", href: routes.entries },
+  { label: "Explainers", href: routes.explainers },
   { label: "Global issues", href: routes.globalIssues },
   { label: "Countries", href: routes.countries },
   { label: "About", href: routes.about },

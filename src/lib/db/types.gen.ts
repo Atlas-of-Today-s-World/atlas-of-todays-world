@@ -748,6 +748,91 @@ export type Database = {
           },
         ]
       }
+      explainers: {
+        Row: {
+          body_html: string
+          country_iso3: string | null
+          created_at: string
+          id: string
+          key_facts: string
+          kind: string
+          method_note: string
+          published_at: string | null
+          question: string
+          reading_minutes: number | null
+          region_slug: string | null
+          short_answer: string
+          slug: string
+          sources: string
+          status: string
+          summary: string
+          updated_at: string
+          visual_id: string | null
+        }
+        Insert: {
+          body_html?: string
+          country_iso3?: string | null
+          created_at?: string
+          id?: string
+          key_facts?: string
+          kind?: string
+          method_note?: string
+          published_at?: string | null
+          question: string
+          reading_minutes?: number | null
+          region_slug?: string | null
+          short_answer?: string
+          slug: string
+          sources?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+          visual_id?: string | null
+        }
+        Update: {
+          body_html?: string
+          country_iso3?: string | null
+          created_at?: string
+          id?: string
+          key_facts?: string
+          kind?: string
+          method_note?: string
+          published_at?: string | null
+          question?: string
+          reading_minutes?: number | null
+          region_slug?: string | null
+          short_answer?: string
+          slug?: string
+          sources?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+          visual_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "explainers_country_iso3_fkey"
+            columns: ["country_iso3"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["iso3"]
+          },
+          {
+            foreignKeyName: "explainers_region_slug_fkey"
+            columns: ["region_slug"]
+            isOneToOne: false
+            referencedRelation: "regions"
+            referencedColumns: ["slug"]
+          },
+          {
+            foreignKeyName: "explainers_visual_id_fkey"
+            columns: ["visual_id"]
+            isOneToOne: false
+            referencedRelation: "visuals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       faq_items: {
         Row: {
           answer: string

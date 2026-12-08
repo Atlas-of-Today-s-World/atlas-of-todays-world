@@ -110,6 +110,8 @@ test("nav items: the main menu is seeded with today's items, labels and styles",
     rows.map((row) => [row.label, row.href, row.is_primary, row.compact_hidden, row.requires_flag]),
     [
       ["Topics", "/topics", false, false, null],
+      // Added by 20261208000100, right after Topics (Entries).
+      ["Explainers", "/explainers", false, false, null],
       // Added by 20261015000050, right after Topics.
       ["Global issues", "/global-issues", false, false, null],
       ["Countries", "/countries", false, true, null],
@@ -182,6 +184,7 @@ test("nav items: anon reads only visible items and the public columns, and can't
   await as(null, async () => {
     assert.deepEqual(await labels("main"), [
       "Topics",
+      "Explainers",
       "Global issues",
       "Countries",
       "News",
@@ -199,10 +202,10 @@ test("nav items: anon reads only visible items and the public columns, and can't
     await refused(q("select move_nav_item($1, true)", [hidden.id]), /permission denied/);
   });
   // The team with `site` "v" sees the hidden one too; other team members and readers don't.
-  assert.equal((await as(id.viewer, () => items("main"))).length, 9);
-  assert.equal((await as(id.editor, () => items("main"))).length, 9);
-  assert.equal((await as(id.observer, () => items("main"))).length, 7);
-  assert.equal((await as(id.reader, () => items("main"))).length, 7);
+  assert.equal((await as(id.viewer, () => items("main"))).length, 10);
+  assert.equal((await as(id.editor, () => items("main"))).length, 10);
+  assert.equal((await as(id.observer, () => items("main"))).length, 8);
+  assert.equal((await as(id.reader, () => items("main"))).length, 8);
   await q("delete from nav_items where id = $1", [hidden.id]);
 });
 
@@ -335,6 +338,7 @@ test("nav items: move swaps neighbours within one menu, only with site 'e'", asy
   await as(id.editor, () => q("select move_nav_item($1, true)", [about.id]));
   assert.deepEqual(await labels("main"), [
     "Topics",
+    "Explainers",
     "Global issues",
     "Countries",
     "About",
@@ -347,7 +351,7 @@ test("nav items: move swaps neighbours within one menu, only with site 'e'", asy
   assert.deepEqual(await labels("legal"), ["Privacy", "Terms", "Accessibility", "Careers"]);
 
   await as(id.editor, () => q("select move_nav_item($1, false)", [about.id]));
-  assert.deepEqual((await labels("main")).slice(3, 5), ["News", "About"]);
+  assert.deepEqual((await labels("main")).slice(4, 6), ["News", "About"]);
 
   // At the ends nothing moves (the first legal link doesn't jump into the main menu).
   await as(id.editor, () => q("select move_nav_item($1, true)", [privacy.id]));
@@ -364,5 +368,5 @@ test("nav items: move swaps neighbours within one menu, only with site 'e'", asy
       /no longer exists/,
     ),
   );
-  assert.deepEqual((await labels("main")).slice(3, 5), ["News", "About"]);
+  assert.deepEqual((await labels("main")).slice(4, 6), ["News", "About"]);
 });

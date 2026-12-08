@@ -4,6 +4,7 @@ import { BUILDER } from "@/config/organization";
 import { getAuthors } from "@/features/authors/queries";
 import { getOpenPositions } from "@/features/careers/queries";
 import { getEncyclopediaEntries } from "@/features/entries/queries";
+import { getPublishedExplainers } from "@/features/explainers/queries";
 import type { Entry, EntrySummary } from "@/features/entries/types";
 import { getEncyclopediaEntry } from "@/features/entries/topic-queries";
 import { getAtlas, getIndicators } from "@/features/geography/queries";
@@ -72,12 +73,13 @@ export type SitemapName = (typeof SITEMAPS)[number];
 
 /** All URLs of the site, grouped into the child sitemaps of /sitemap.xml. */
 export async function getSitemaps(): Promise<Record<SitemapName, SitemapUrl[]>> {
-  const [atlas, entries, authors, stamps, positions] = await Promise.all([
+  const [atlas, entries, authors, stamps, positions, explainers] = await Promise.all([
     getAtlas(),
     getEncyclopediaEntries(),
     getAuthors(),
     getLastModified(),
     getOpenPositions(),
+    getPublishedExplainers(),
   ]);
   const dataChanged = latest(Object.values(stamps.indicator));
   const byAuthor = new Map<string, string[]>();
@@ -99,6 +101,11 @@ export async function getSitemaps(): Promise<Record<SitemapName, SitemapUrl[]>> 
     pages: [
       { path: "/", lastmod: latest([dataChanged, ...entries.map(articleDate)]) },
       { path: routes.entries, lastmod: latest(entries.map(articleDate)) },
+      { path: routes.explainers, lastmod: latest(explainers.map((item) => item.updated_at)) },
+      ...explainers.map((item) => ({
+        path: routes.explainer(item.slug),
+        lastmod: item.updated_at,
+      })),
       // The overview changes with the issues themselves (and with their topic counts).
       {
         path: routes.globalIssues,
