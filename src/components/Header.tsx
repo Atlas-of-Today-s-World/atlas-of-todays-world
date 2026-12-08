@@ -144,15 +144,20 @@ export default function Header({
                   className={
                     item.primary
                       ? buttonVariants({ variant: "patron", size: "sm" })
-                      : "flex min-h-(--touch-min) items-center rounded-md bg-white/10 px-3 font-medium whitespace-nowrap transition hover:bg-white/20"
+                      : cn(
+                          // Below xl an item marked for the full menu (Countries) waits there,
+                          // so the logo keeps its room.
+                          item.compactHidden ? "hidden xl:flex" : "flex",
+                          "min-h-(--touch-min) items-center rounded-md bg-white/10 px-3 font-medium whitespace-nowrap transition hover:bg-white/20",
+                        )
                   }
                 />
               ))}
-            {/* "Follow us" waits for xl: at lg it squeezed the logo. */}
+            {/* "Follow us" waits for 2xl: at lg and xl it squeezed the logo. */}
             <FollowUs
               socials={socials}
               label={t.header.followUs}
-              className="hidden bg-white/10 xl:flex"
+              className="hidden bg-white/10 2xl:flex"
             />
             <AccountMenu look="bar" />
           </nav>

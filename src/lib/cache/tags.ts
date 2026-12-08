@@ -43,6 +43,8 @@ export const tags = {
   sitePage: (slug: string) => `page:${slug}`,
   /** Open positions on /careers (job_positions). */
   careers: "careers",
+  /** Explainers on /explainers (explainers). */
+  explainers: "explainers",
   /** Site settings and social links (publisher facts, contact, SEO defaults, footer). */
   site: "site",
   /** The team's changes to the public UI texts (ui_text_overrides) — every public page uses them. */

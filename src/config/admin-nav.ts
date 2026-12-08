@@ -13,6 +13,7 @@ import {
   LayoutGrid,
   ListOrdered,
   Layers,
+  Lightbulb,
   type LucideIcon,
   Map as MapIcon,
   SquareMenu,
@@ -45,6 +46,7 @@ export interface AdminNavItem {
 export const ADMIN_NAV: readonly AdminNavItem[] = [
   { href: adminRoutes.overview, label: "Overview", section: null, icon: LayoutDashboard },
   { href: adminRoutes.content.list, label: "Entries", section: "news", icon: Newspaper },
+  { href: adminRoutes.explainers.list, label: "Explainers", section: "news", icon: Lightbulb },
   { href: adminRoutes.authors.list, label: "Author profiles", section: "news", icon: PenLine },
   {
     href: adminRoutes.entryTemplates.list,

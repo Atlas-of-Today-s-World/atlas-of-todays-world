@@ -24,6 +24,7 @@ describe("routes", () => {
     expect(routes.view("hdi", "hun")).toBe("/view/hdi#hun");
     expect(routes.skill("atlas-web")).toBe("/skills/atlas-web");
     expect(routes.career("editor")).toBe("/careers/editor");
+    expect(routes.explainer("why-x")).toBe("/explainers/why-x");
   });
 
   it("builds the addresses of the skills' files", () => {
@@ -61,6 +62,7 @@ describe("routes", () => {
       search: "/search",
       newsletter: "/newsletter",
       careers: "/careers",
+      explainers: "/explainers",
       membership: "/membership",
       checkout: "/membership/checkout",
       thankYou: "/membership/thank-you",
@@ -163,6 +165,8 @@ describe("adminRoutes", () => {
     expect(adminRoutes.patronFaq("q1")).toBe("/admin/patrons/faq/q1");
     expect(adminRoutes.careers.new).toBe("/admin/careers/new");
     expect(adminRoutes.careers("p1")).toBe("/admin/careers/p1");
+    expect(adminRoutes.explainers.new).toBe("/admin/explainers/new");
+    expect(adminRoutes.explainers("e1")).toBe("/admin/explainers/e1");
     expect(adminRoutes.careerCv("a1")).toBe("/admin/careers/applications/a1/cv");
     expect(adminRoutes.siteSettings).toBe("/admin/site");
     expect(adminRoutes.socialLink("s1")).toBe("/admin/site/socials/s1");

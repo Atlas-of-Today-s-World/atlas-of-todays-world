@@ -20,6 +20,7 @@ const PAGES = [
   "/membership/checkout?period=monthly&amount=10",
   "/newsletter",
   "/careers",
+  "/explainers",
   "/careers/editor",
   "/search?q=Japan",
   "/login",

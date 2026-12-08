@@ -40,6 +40,8 @@ test("page groups: entry pages and the newer pages have their own group", async 
     ["/entries/migrant-smuggling", "/entries"],
     ["/topics/old-link", "/topics"],
     ["/careers", "/careers"],
+    ["/explainers", "/explainers"],
+    ["/explainers/where-have-us-strikes-on-iran-hit", "/explainers"],
     ["/skills/atlas-web", "/skills"],
     ["/privacy", "/privacy"],
     ["/", "/"],

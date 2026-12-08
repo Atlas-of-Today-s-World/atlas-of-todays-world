@@ -26,6 +26,7 @@ const P = ROUTE_PREFIX;
 const SEARCH = "/search";
 const SKILLS = "/skills";
 const CAREERS = "/careers";
+const EXPLAINERS = "/explainers";
 const ADMIN = "/admin";
 const withAnchor = (path: string, anchor?: string | null) => (anchor ? `${path}#${anchor}` : path);
 /**
@@ -57,6 +58,8 @@ export const routes = {
   newsletter: "/newsletter",
   /** Open positions in the team (features/careers); each has its own page with the application form. */
   careers: CAREERS,
+  /** Short answers to questions in the news, each around one map (features/explainers). */
+  explainers: EXPLAINERS,
   /** Donation flow (Atlas Patrons). */
   membership: P.membership,
   checkout: `${P.membership}/checkout`,
@@ -98,6 +101,8 @@ export const routes = {
   author: (slug: string) => `${P.author}/${slug}`,
   /** One open position and its application form. */
   career: (slug: string) => `${CAREERS}/${slug}`,
+  /** One explainer: a question answered around one map. */
+  explainer: (slug: string) => `${EXPLAINERS}/${slug}`,
   /** One Claude skill as a page (its raw file and ZIPs: `skillFiles`). */
   skill: (name: string) => `${SKILLS}/${name}`,
   /** A data layer's ranking; `anchor` picks one country (`/view/hdi#hun`). */
@@ -227,6 +232,8 @@ export const adminRoutes = {
   volunteers: `${ADMIN}/volunteers`,
   /** Open positions by id (the /careers page). */
   careers: editable(`${ADMIN}/careers`),
+  /** Explainers by id (the /explainers pages). */
+  explainers: editable(`${ADMIN}/explainers`),
   /** Applications to the positions, with their CVs. */
   careerApplications: `${ADMIN}/careers/applications`,
   /** One application's CV: a redirect to a short-lived signed URL (route handler). */

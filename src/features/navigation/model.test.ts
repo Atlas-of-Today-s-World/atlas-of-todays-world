@@ -20,6 +20,7 @@ describe("built-in menus (fallback)", () => {
       nav.main.map((item) => [item.label, item.href, item.primary, item.compactHidden]),
     ).toEqual([
       ["Entries", "/entries", false, false],
+      ["Explainers", "/explainers", false, false],
       ["Global issues", "/global-issues", false, false],
       ["Countries", "/countries", false, true],
       ["About", "/about", false, false],
@@ -41,6 +42,7 @@ describe("built-in menus (fallback)", () => {
     const labels = navigationFrom(NAV_DEFAULT_ROWS, OFF).main.map((item) => item.label);
     expect(labels).toEqual([
       "Entries",
+      "Explainers",
       "Global issues",
       "Countries",
       "About",

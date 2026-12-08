@@ -17,6 +17,7 @@ const PAGES = [
   "/entries",
   "/about",
   "/careers",
+  "/explainers",
   "/careers/editor",
   "/privacy",
   "/accessibility",
