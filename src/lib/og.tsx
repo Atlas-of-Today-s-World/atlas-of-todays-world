@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { THEME_COLORS } from "@/config/palette";
 import { globeSvg, type OgGlobe } from "@/lib/og-globe";
+import { mapSvg, type OgMap } from "@/lib/og-map";
 import { SITE_URL } from "@/lib/site";
 
 /** Preview image size for social networks (Open Graph, X, LinkedIn). */
@@ -45,10 +46,9 @@ export interface OgBrand {
  * brand itself as the headline.
  */
 async function render(
-  globe: OgGlobe,
+  art: Art,
   { top, middle, bottom }: Record<"top" | "middle" | "bottom", React.ReactNode>,
 ) {
-  const svg = await globeSvg(globe, GLOBE.size);
   return new ImageResponse(
     <div
       style={{
@@ -61,33 +61,28 @@ async function render(
         fontFamily: "Manrope",
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws plain img */}
-      <img
-        alt=""
-        width={GLOBE.size}
-        height={GLOBE.size}
-        src={`data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`}
-        style={{ position: "absolute", right: GLOBE.right, top: GLOBE.top }}
-      />
+      {art.node}
+      {art.fade ? (
+        <div
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: "100%",
+            height: "100%",
+            display: "flex",
+            backgroundImage: `linear-gradient(90deg, ${THEME_COLORS.space} 0%, rgba(10,16,32,0.92) 38%, rgba(10,16,32,0) 62%)`,
+          }}
+        />
+      ) : null}
       <div
         style={{
           position: "absolute",
           top: 0,
           left: 0,
-          width: "100%",
+          width: art.column,
           height: "100%",
-          display: "flex",
-          backgroundImage: `linear-gradient(90deg, ${THEME_COLORS.space} 0%, rgba(10,16,32,0.92) 38%, rgba(10,16,32,0) 62%)`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: 720,
-          height: "100%",
-          padding: "64px 72px",
+          padding: art.fade ? "64px 72px" : "56px 64px",
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
@@ -112,24 +107,175 @@ const titleSize = (length: number) =>
 
 const host = new URL(SITE_URL).host.replace(/^www\./, "");
 
-/** A page's picture: brand line, the subject's label and name, the site's address. */
-export function renderOg({
+/** What fills the picture beside the text: the globe (faded under the text) or a map card. */
+interface Art {
+  node: React.ReactNode;
+  /** Fade the art under the text column (the globe runs behind it; the map card doesn't). */
+  fade: boolean;
+  /** Width of the text column. */
+  column: number;
+}
+
+const svgSrc = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+
+/** The globe turned to the subject, cut off by the right and top edges. */
+async function globeArt(globe: OgGlobe): Promise<Art> {
+  const svg = await globeSvg(globe, GLOBE.size);
+  return {
+    node: (
+      // eslint-disable-next-line @next/next/no-img-element -- next/og draws plain img
+      <img
+        alt=""
+        width={GLOBE.size}
+        height={GLOBE.size}
+        src={svgSrc(svg)}
+        style={{ position: "absolute", right: GLOBE.right, top: GLOBE.top }}
+      />
+    ),
+    fade: true,
+    column: 720,
+  };
+}
+
+/** The map card right of a narrower text column, its legend under it. */
+const MAP_CARD = { width: 520, height: 446, right: 44, top: 56 };
+const MAP_COLUMN = 650;
+
+/**
+ * An explainer's map (its infographic's area, highlighted country and
+ * bubbles) as a rounded card. Numbers and labels are HTML over the map image,
+ * so they use the card's own font.
+ */
+async function mapArt(map: OgMap): Promise<Art> {
+  const { width, height } = MAP_CARD;
+  const { svg, markers } = await mapSvg(map, width, height);
+  return {
+    node: (
+      <div
+        style={{
+          position: "absolute",
+          right: MAP_CARD.right,
+          top: MAP_CARD.top,
+          width,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
+        <div
+          style={{
+            position: "relative",
+            width,
+            height,
+            display: "flex",
+            borderRadius: 22,
+            overflow: "hidden",
+            boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws plain img */}
+          <img alt="" width={width} height={height} src={svgSrc(svg)} />
+          {markers.map((marker, index) => (
+            <div
+              key={`n${index}`}
+              style={{
+                position: "absolute",
+                left: marker.x - marker.r,
+                top: marker.y - marker.r,
+                width: marker.r * 2,
+                height: marker.r * 2,
+                display: marker.value ? "flex" : "none",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: Math.max(16, Math.round(marker.r * 0.78)),
+                fontWeight: 800,
+                color: "#fff",
+              }}
+            >
+              {String(marker.value ?? "")}
+            </div>
+          ))}
+          {markers.map((marker, index) => (
+            <div
+              key={`l${index}`}
+              style={{
+                position: "absolute",
+                top: marker.y - 16,
+                ...(marker.side === "right"
+                  ? { left: marker.x + marker.r + 8 }
+                  : { right: width - (marker.x - marker.r - 8) }),
+                display: marker.label ? "flex" : "none",
+                padding: "3px 11px",
+                borderRadius: 999,
+                background: "rgba(255,255,255,0.9)",
+                color: THEME_COLORS.inkDeep,
+                fontSize: 17,
+                fontWeight: 800,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {marker.label ?? ""}
+            </div>
+          ))}
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", marginTop: 16 }}>
+          {map.legend.map((item) => (
+            <div
+              key={item.label}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                marginRight: 22,
+                fontSize: 18,
+                color: "rgba(255,255,255,0.8)",
+              }}
+            >
+              <div
+                style={{
+                  width: 14,
+                  height: 14,
+                  borderRadius: 7,
+                  marginRight: 8,
+                  background: item.color,
+                }}
+              />
+              {item.label}
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    fade: false,
+    column: MAP_COLUMN,
+  };
+}
+
+/** The title's size beside a map card: the column is narrower than beside the globe. */
+const narrowTitleSize = (length: number) => (length <= 40 ? 58 : length <= 70 ? 46 : 38);
+
+/**
+ * A page's picture: brand line, the subject's label and name, the site's
+ * address — beside the globe or, given a `map` (an explainer's), beside that map.
+ */
+export async function renderOg({
   brand,
   kicker,
   title,
   accent = THEME_COLORS.accentBright,
   globe,
+  map,
 }: {
   brand: OgBrand;
   kicker: string;
   title: string;
   accent?: string;
   globe: OgGlobe;
+  map?: OgMap;
 }) {
   const name = title.length > 110 ? `${title.slice(0, 107)}…` : title;
-  return render(globe, {
+  const art = map ? await mapArt(map) : await globeArt(globe);
+  return render(art, {
     top: (
-      <div style={{ display: "flex", alignItems: "baseline", fontSize: 26 }}>
+      <div style={{ display: "flex", alignItems: "baseline", fontSize: map ? 22 : 26 }}>
         <span style={{ fontWeight: 800 }}>{brand.site}</span>
         <span style={{ margin: "0 12px", color: "rgba(255,255,255,0.4)" }}>—</span>
         <span style={{ color: "rgba(255,255,255,0.72)" }}>{brand.tagline}</span>
@@ -157,7 +303,7 @@ export function renderOg({
         <div
           style={{
             display: "flex",
-            fontSize: titleSize(name.length),
+            fontSize: map ? narrowTitleSize(name.length) : titleSize(name.length),
             fontWeight: 800,
             lineHeight: 1.04,
             letterSpacing: -1.5,
@@ -172,7 +318,7 @@ export function renderOg({
 }
 
 /** The site's own picture (home and pages without their own): the brand as the headline. */
-export function renderHomeOg({
+export async function renderHomeOg({
   brand,
   kicker,
   footnote,
@@ -183,7 +329,7 @@ export function renderHomeOg({
   footnote: string;
   globe: OgGlobe;
 }) {
-  return render(globe, {
+  return render(await globeArt(globe), {
     top: (
       <div
         style={{
