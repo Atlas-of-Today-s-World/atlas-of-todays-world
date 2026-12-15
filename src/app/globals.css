@@ -394,8 +394,8 @@ body {
   pointer-events: none;
 }
 
-/* The cookie notice, already seen: hidden before the first paint (PrePaintScript). */
-[data-cookies-seen] [data-cookie-notice] {
+/* Hide the banner before first paint when an analytics choice is already stored. */
+[data-cookie-choice] [data-cookie-notice] {
   display: none;
 }
 
@@ -406,7 +406,7 @@ body {
  * the sheet: on a short screen the sheet's handle and close button stay on top
  * of it. Pulled up to nearly full height (ContentRail `data-sheet`), the sheet
  * leaves no room above it, so the notice steps aside until the sheet comes back
- * down; its countdown waits meanwhile (CookieNotice). Pure CSS, so it is right
+ * down. Pure CSS, so it is right
  * from the first (server-rendered) paint.
  */
 @media (width < 48rem) {

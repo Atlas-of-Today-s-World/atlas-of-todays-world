@@ -38,6 +38,19 @@ describe("buildCsp", () => {
     expect(prod).not.toContain("vercel");
   });
 
+  it("allows the optional analytics tags and their collection endpoints", () => {
+    expect(directive(prod, "script-src").split(" ")).toEqual(
+      expect.arrayContaining(["https://www.googletagmanager.com", "https://*.clarity.ms"]),
+    );
+    expect(directive(prod, "connect-src").split(" ")).toEqual(
+      expect.arrayContaining([
+        "https://*.google-analytics.com",
+        "https://*.clarity.ms",
+        "https://c.bing.com",
+      ]),
+    );
+  });
+
   it("forms may end only on Google's consent screen (sign-in) and Stripe Checkout (donations)", () => {
     expect(directive(prod, "form-action")).toBe(
       "form-action 'self' https://abc.supabase.co https://accounts.google.com https://checkout.stripe.com",

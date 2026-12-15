@@ -1,7 +1,6 @@
-/**
- * Cookie notice (CookieNotice): the browser storage key that marks it as seen.
- * Kept free of path aliases, so playwright.config.ts can import it too.
- */
-export const COOKIE_NOTICE_KEY = "atlas:cookie-notice";
-/** Seconds the notice stays before it closes by itself. */
-export const COOKIE_NOTICE_SECONDS = 10;
+/** Browser storage for an explicit choice. The old notice dismissal used a different key. */
+export const COOKIE_CONSENT_KEY = "atlas:analytics-consent:v1";
+export const COOKIE_SETTINGS_ID = "cookie-settings";
+export const GRANTED = "granted";
+export const DENIED = "denied";
+export type AnalyticsConsent = typeof GRANTED | typeof DENIED;

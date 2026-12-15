@@ -648,11 +648,16 @@
     "statusPreparing": "In preparation"
   },
   "cookies": {
-    "label": "Cookie notice",
-    "text": "This site uses only the cookies it needs to work — no advertising or tracking cookies. Visits are counted without cookies.",
-    "privacy": "Privacy",
-    "ok": "OK",
-    "closesIn": "Closes in {seconds} s"
+    "label": "Analytics cookies",
+    "text": "With your permission, Google Analytics and Microsoft Clarity use cookies to measure visits and understand how people use the Atlas.",
+    "privacy": "Privacy and cookie settings",
+    "accept": "Allow analytics",
+    "reject": "Reject analytics",
+    "settings": "Cookie settings",
+    "details": "If you allow analytics, Google Analytics measures page visits and Microsoft Clarity records interactions such as clicks and scrolling. Data is sent to Google and Microsoft. We use these tools to understand and improve the Atlas. Advertising consent is off. You can change your choice here at any time. We store your choice in this browser. Essential cookies, such as the sign-in cookie, work regardless of your choice.",
+    "enabled": "Analytics cookies are allowed.",
+    "disabled": "Analytics cookies are rejected.",
+    "undecided": "You have not chosen whether to allow analytics cookies."
   },
   "share": {
     "share": "Share",
