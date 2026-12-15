@@ -1,21 +1,21 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { COOKIE_NOTICE_KEY } from "@/config/cookies";
+import { COOKIE_CONSENT_KEY } from "@/config/cookies";
 import { CookieNotice } from "./CookieNotice";
 
 const meta = {
   title: "atlas/Cookie notice",
   component: CookieNotice,
-  // Shown only until it has been seen in this browser: reset it for the story.
+  // Reset the stored analytics choice for the story.
   beforeEach: () => {
     try {
-      localStorage.removeItem(COOKIE_NOTICE_KEY);
+      localStorage.removeItem(COOKIE_CONSENT_KEY);
     } catch {
       // Storage blocked: the notice shows anyway.
     }
   },
   render: () => (
     <div className="h-64 bg-[var(--color-space-deep)]">
-      <CookieNotice />
+      <CookieNotice track={false} />
     </div>
   ),
 } satisfies Meta<typeof CookieNotice>;
@@ -23,5 +23,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** First visit: counts down from 10 s and closes by itself (hover pauses it). */
+/** First visit with no stored analytics choice. */
 export const FirstVisit: Story = {};

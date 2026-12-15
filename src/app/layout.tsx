@@ -115,7 +115,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {t.common.skipToContent}
         </a>
         {children}
-        {/* Analytics without cookies or personal data (F3); Vercel only. */}
+        {/* Cookieless Vercel Web Analytics (F3). */}
         <Analytics />
         {/* Real visitors' Core Web Vitals (LCP, INP, CLS), same origin and cookie-less
             like the analytics; collected once enabled in the Vercel dashboard. */}

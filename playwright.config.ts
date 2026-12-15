@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { COOKIE_NOTICE_KEY } from "./src/config/cookies";
+import { COOKIE_CONSENT_KEY, DENIED } from "./src/config/cookies";
 
 const baseURL = process.env.BASE_URL ?? "http://localhost:3000";
 
@@ -29,14 +29,14 @@ export default defineConfig({
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
   use: {
     baseURL,
-    // The cookie notice counts as seen, so it never covers what a test clicks
+    // Analytics are rejected by default, so the banner does not cover test controls
     // (tests/cookies.spec.ts starts without it).
     storageState: {
       cookies: [],
       origins: [
         {
           origin: new URL(baseURL).origin,
-          localStorage: [{ name: COOKIE_NOTICE_KEY, value: "1" }],
+          localStorage: [{ name: COOKIE_CONSENT_KEY, value: DENIED }],
         },
       ],
     },
