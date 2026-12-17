@@ -3,12 +3,12 @@ import { getAtlas } from "@/features/geography/queries";
 import { ogImage, quietGlobe, subjectGlobe } from "@/features/seo/og-image";
 import { getVisualHtml } from "@/features/visuals/html-query";
 import { getExplainer } from "./queries";
-import { placeMap, shareMapFrom } from "./share-map";
+import { placeMap, shareMapFrom, shareSeatsFrom } from "./share-map";
 
 /**
- * Share picture of an explainer: its question beside the map of its
- * infographic — the area, bubbles and legend the infographic declares
- * (share-map.ts) — or, without that, its country (else region) on a flat map.
+ * Share picture of an explainer: its question beside the seat chart or the
+ * map of its infographic — what the infographic declares (share-map.ts) — or,
+ * without either, its country (else region) on a flat map.
  * With no place at all, the globe as on other pages.
  */
 export const explainerOgImage = ogImage<{ slug: string }>(async ({ slug, locale }, { og: t }) => {
@@ -21,6 +21,7 @@ export const explainerOgImage = ogImage<{ slug: string }>(async ({ slug, locale 
   const subject = country
     ? [country]
     : (region?.countries ?? []).flatMap((iso3) => atlas.countryByIso3.get(iso3) ?? []);
+  const seats = html ? shareSeatsFrom(html.html, { total: t.seats, majority: t.majority }) : null;
   const map = (html && shareMapFrom(html.html, accent)) ?? placeMap(subject, accent ?? "#7f97ff");
   return {
     kicker: region ? `${t.explainer} · ${region.name}` : t.explainer,
@@ -28,5 +29,6 @@ export const explainerOgImage = ogImage<{ slug: string }>(async ({ slug, locale 
     accent,
     globe: region ? subjectGlobe(region.center, region.countries, region.fill) : quietGlobe,
     map: map ?? undefined,
+    seats: seats ?? undefined,
   };
 });

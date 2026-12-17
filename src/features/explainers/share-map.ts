@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { OgMap } from "@/lib/og-map";
+import type { OgSeats } from "@/lib/og-seats";
 import { HEX_COLOR } from "@/lib/validation/hex-color";
 
 /**
@@ -58,25 +59,95 @@ export const SHARE_MAP_COLORS = {
   border: "#0a1020",
 } as const;
 
-const BLOCK = /<script\b[^>]*\bdata-atlas-share-map\b[^>]*>([\s\S]*?)<\/script>/i;
+const BLOCKS = {
+  map: /<script\b[^>]*\bdata-atlas-share-map\b[^>]*>([\s\S]*?)<\/script>/i,
+  seats: /<script\b[^>]*\bdata-atlas-share-seats\b[^>]*>([\s\S]*?)<\/script>/i,
+};
+
+/** The JSON of an infographic's `<script type="application/json" data-atlas-share-…>` block. */
+function blockJson(html: string, name: keyof typeof BLOCKS): unknown {
+  const block = BLOCKS[name].exec(html)?.[1];
+  if (!block) return undefined;
+  try {
+    return JSON.parse(block);
+  } catch {
+    return undefined;
+  }
+}
 
 /** The share map an infographic declares; null when it has none or it doesn't parse. */
 export function shareMapFrom(
   html: string,
   highlight: string = SHARE_MAP_COLORS.highlight,
 ): OgMap | null {
-  const block = BLOCK.exec(html)?.[1];
-  if (!block) return null;
-  let json: unknown;
-  try {
-    json = JSON.parse(block);
-  } catch {
-    return null;
-  }
-  const parsed = ShareMap.safeParse(json);
+  const parsed = ShareMap.safeParse(blockJson(html, "map"));
   if (!parsed.success) return null;
   const { colors, ...map } = parsed.data;
   return { ...map, colors: { ...SHARE_MAP_COLORS, highlight, ...colors } };
+}
+
+const seats = z.number().int().min(1).max(1000);
+
+/**
+ * A seat chart instead of a map (a parliament after an election):
+ *
+ *     <script type="application/json" data-atlas-share-seats>{ … }</script>
+ *
+ * — the parties in their order on the chart (seats, colour, `hollow` for a ring
+ * as for abstentions), the majority, optionally the seats per ring (innermost
+ * first, adding up to the total), the legend and the card's own colours.
+ */
+const ShareSeats = z
+  .object({
+    parties: z
+      .array(
+        z.object({
+          label: z.string().trim().max(60).optional(),
+          seats,
+          color,
+          hollow: z.boolean().optional(),
+        }),
+      )
+      .min(1)
+      .max(40),
+    majority: seats.optional(),
+    rows: z.array(seats).min(1).max(40).optional(),
+    legend: z
+      .array(z.object({ label: z.string().trim().min(1).max(40), color }))
+      .max(5)
+      .default([]),
+    colors: z.object({ background: color, ink: color }).partial().optional(),
+  })
+  .refine(({ parties, rows }) => {
+    const total = parties.reduce((sum, party) => sum + party.seats, 0);
+    return total <= 1000 && (!rows || rows.reduce((sum, n) => sum + n, 0) === total);
+  });
+
+/** Light like an infographic's own card, on the dark preview image. */
+export const SHARE_SEATS_COLORS = { background: "#f3f6fb", ink: "#0f1a30" } as const;
+
+/**
+ * The seat chart an infographic declares; null when it has none or it doesn't
+ * parse. `words`: under the total, and the majority label with `{count}`.
+ */
+export function shareSeatsFrom(
+  html: string,
+  words: { total: string; majority: string },
+): OgSeats | null {
+  const parsed = ShareSeats.safeParse(blockJson(html, "seats"));
+  if (!parsed.success) return null;
+  const { colors, parties, ...chart } = parsed.data;
+  return {
+    ...chart,
+    parties: parties.map(({ seats, color, hollow }) => ({ seats, color, hollow })),
+    colors: { ...SHARE_SEATS_COLORS, ...colors },
+    labels: {
+      total: words.total,
+      majority: chart.majority
+        ? words.majority.replace("{count}", String(chart.majority))
+        : undefined,
+    },
+  };
 }
 
 /**

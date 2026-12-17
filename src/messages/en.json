@@ -460,6 +460,8 @@
     "issue": "Global issue",
     "entry": "Entry",
     "explainer": "Explainer",
+    "seats": "seats",
+    "majority": "{count} = majority",
     "patrons": "Atlas Patrons",
     "defaultKicker": "Non-profit encyclopedia of the present",
     "defaultTitle": "Every country, region and global issue on one globe"

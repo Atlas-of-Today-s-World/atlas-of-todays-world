@@ -4,6 +4,7 @@ import { ImageResponse } from "next/og";
 import { THEME_COLORS } from "@/config/palette";
 import { globeSvg, type OgGlobe } from "@/lib/og-globe";
 import { mapSvg, type OgMap } from "@/lib/og-map";
+import { seatsSvg, type OgSeats } from "@/lib/og-seats";
 import { SITE_URL } from "@/lib/site";
 
 /** Preview image size for social networks (Open Graph, X, LinkedIn). */
@@ -141,14 +142,9 @@ async function globeArt(globe: OgGlobe): Promise<Art> {
 const MAP_CARD = { width: 520, height: 446, right: 44, top: 56 };
 const MAP_COLUMN = 650;
 
-/**
- * An explainer's map (its infographic's area, highlighted country and
- * bubbles) as a rounded card. Numbers and labels are HTML over the map image,
- * so they use the card's own font.
- */
-async function mapArt(map: OgMap): Promise<Art> {
+/** An explainer's card (its map or seat chart) with the legend under it. */
+function cardArt(inner: React.ReactNode, legend: { label: string; color: string }[]): Art {
   const { width, height } = MAP_CARD;
-  const { svg, markers } = await mapSvg(map, width, height);
   return {
     node: (
       <div
@@ -172,53 +168,10 @@ async function mapArt(map: OgMap): Promise<Art> {
             boxShadow: "0 18px 50px rgba(0,0,0,0.45)",
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws plain img */}
-          <img alt="" width={width} height={height} src={svgSrc(svg)} />
-          {markers.map((marker, index) => (
-            <div
-              key={`n${index}`}
-              style={{
-                position: "absolute",
-                left: marker.x - marker.r,
-                top: marker.y - marker.r,
-                width: marker.r * 2,
-                height: marker.r * 2,
-                display: marker.value ? "flex" : "none",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: Math.max(16, Math.round(marker.r * 0.78)),
-                fontWeight: 800,
-                color: "#fff",
-              }}
-            >
-              {String(marker.value ?? "")}
-            </div>
-          ))}
-          {markers.map((marker, index) => (
-            <div
-              key={`l${index}`}
-              style={{
-                position: "absolute",
-                top: marker.y - 16,
-                ...(marker.side === "right"
-                  ? { left: marker.x + marker.r + 8 }
-                  : { right: width - (marker.x - marker.r - 8) }),
-                display: marker.label ? "flex" : "none",
-                padding: "3px 11px",
-                borderRadius: 999,
-                background: "rgba(255,255,255,0.9)",
-                color: THEME_COLORS.inkDeep,
-                fontSize: 17,
-                fontWeight: 800,
-                whiteSpace: "nowrap",
-              }}
-            >
-              {marker.label ?? ""}
-            </div>
-          ))}
+          {inner}
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", marginTop: 16 }}>
-          {map.legend.map((item) => (
+          {legend.map((item) => (
             <div
               key={item.label}
               style={{
@@ -249,12 +202,117 @@ async function mapArt(map: OgMap): Promise<Art> {
   };
 }
 
+/**
+ * An explainer's map (its infographic's area, highlighted country and
+ * bubbles) as a rounded card. Numbers and labels are HTML over the map image,
+ * so they use the card's own font.
+ */
+async function mapArt(map: OgMap): Promise<Art> {
+  const { width, height } = MAP_CARD;
+  const { svg, markers } = await mapSvg(map, width, height);
+  return cardArt(
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws plain img */}
+      <img alt="" width={width} height={height} src={svgSrc(svg)} />
+      {markers.map((marker, index) => (
+        <div
+          key={`n${index}`}
+          style={{
+            position: "absolute",
+            left: marker.x - marker.r,
+            top: marker.y - marker.r,
+            width: marker.r * 2,
+            height: marker.r * 2,
+            display: marker.value ? "flex" : "none",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: Math.max(16, Math.round(marker.r * 0.78)),
+            fontWeight: 800,
+            color: "#fff",
+          }}
+        >
+          {String(marker.value ?? "")}
+        </div>
+      ))}
+      {markers.map((marker, index) => (
+        <div
+          key={`l${index}`}
+          style={{
+            position: "absolute",
+            top: marker.y - 16,
+            ...(marker.side === "right"
+              ? { left: marker.x + marker.r + 8 }
+              : { right: width - (marker.x - marker.r - 8) }),
+            display: marker.label ? "flex" : "none",
+            padding: "3px 11px",
+            borderRadius: 999,
+            background: "rgba(255,255,255,0.9)",
+            color: THEME_COLORS.inkDeep,
+            fontSize: 17,
+            fontWeight: 800,
+            whiteSpace: "nowrap",
+          }}
+        >
+          {marker.label ?? ""}
+        </div>
+      ))}
+    </>,
+    map.legend,
+  );
+}
+
+/** An explainer's seat chart as the same card: the total and the majority label in HTML. */
+function seatsArt(chart: OgSeats): Art {
+  const { width, height } = MAP_CARD;
+  const { svg, total, x, base, inner, top } = seatsSvg(chart, width, height);
+  const ink = chart.colors.ink;
+  return cardArt(
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- next/og draws plain img */}
+      <img alt="" width={width} height={height} src={svgSrc(svg)} />
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          width,
+          top: top - 30,
+          display: chart.labels.majority ? "flex" : "none",
+          justifyContent: "center",
+          fontSize: 19,
+          fontWeight: 800,
+          color: ink,
+        }}
+      >
+        {chart.labels.majority ?? ""}
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left: x - inner,
+          width: inner * 2,
+          top: base - 74,
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          color: ink,
+        }}
+      >
+        <div style={{ display: "flex", fontSize: 46, fontWeight: 800, lineHeight: 1 }}>
+          {String(total)}
+        </div>
+        <div style={{ display: "flex", fontSize: 18, marginTop: 4 }}>{chart.labels.total}</div>
+      </div>
+    </>,
+    chart.legend,
+  );
+}
+
 /** The title's size beside a map card: the column is narrower than beside the globe. */
 const narrowTitleSize = (length: number) => (length <= 40 ? 58 : length <= 70 ? 46 : 38);
 
 /**
  * A page's picture: brand line, the subject's label and name, the site's
- * address — beside the globe or, given a `map` (an explainer's), beside that map.
+ * address — beside the globe or, given an explainer's `map` or `seats`, beside that card.
  */
 export async function renderOg({
   brand,
@@ -263,6 +321,7 @@ export async function renderOg({
   accent = THEME_COLORS.accentBright,
   globe,
   map,
+  seats,
 }: {
   brand: OgBrand;
   kicker: string;
@@ -270,12 +329,15 @@ export async function renderOg({
   accent?: string;
   globe: OgGlobe;
   map?: OgMap;
+  /** An explainer's seat chart: drawn in place of its map. */
+  seats?: OgSeats;
 }) {
   const name = title.length > 110 ? `${title.slice(0, 107)}…` : title;
-  const art = map ? await mapArt(map) : await globeArt(globe);
+  const card = Boolean(seats ?? map);
+  const art = seats ? seatsArt(seats) : map ? await mapArt(map) : await globeArt(globe);
   return render(art, {
     top: (
-      <div style={{ display: "flex", alignItems: "baseline", fontSize: map ? 22 : 26 }}>
+      <div style={{ display: "flex", alignItems: "baseline", fontSize: card ? 22 : 26 }}>
         <span style={{ fontWeight: 800 }}>{brand.site}</span>
         <span style={{ margin: "0 12px", color: "rgba(255,255,255,0.4)" }}>—</span>
         <span style={{ color: "rgba(255,255,255,0.72)" }}>{brand.tagline}</span>
@@ -303,7 +365,7 @@ export async function renderOg({
         <div
           style={{
             display: "flex",
-            fontSize: map ? narrowTitleSize(name.length) : titleSize(name.length),
+            fontSize: card ? narrowTitleSize(name.length) : titleSize(name.length),
             fontWeight: 800,
             lineHeight: 1.04,
             letterSpacing: -1.5,

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { placeMap, SHARE_MAP_COLORS, shareMapFrom } from "./share-map";
+import {
+  placeMap,
+  SHARE_MAP_COLORS,
+  SHARE_SEATS_COLORS,
+  shareMapFrom,
+  shareSeatsFrom,
+} from "./share-map";
 
 const block = (json: string) =>
   `<div id="x"></div><script type="application/json" data-atlas-share-map>${json}</script><script>run()</script>`;
@@ -83,5 +89,62 @@ describe("placeMap", () => {
   it("is null without any box", () => {
     expect(placeMap([{ iso3: "IRN", bbox: null }], "#fff")).toBeNull();
     expect(placeMap([], "#fff")).toBeNull();
+  });
+});
+
+describe("shareSeatsFrom", () => {
+  const seatsBlock = (json: unknown) =>
+    `<main></main><script type="application/json" data-atlas-share-seats>${JSON.stringify(json)}</script>`;
+  const words = { total: "seats", majority: "{count} = majority" };
+
+  it("reads the seat chart an infographic declares", () => {
+    expect(
+      shareSeatsFrom(
+        seatsBlock({
+          parties: [
+            { label: "Yashar", seats: 27, color: "#0a3a82" },
+            { label: "Joint List", seats: 11, color: "#8a93a6", hollow: true },
+          ],
+          majority: 20,
+          rows: [17, 21],
+          legend: [{ label: "Coalition", color: "#1565d8" }],
+          colors: { ink: "#111111" },
+        }),
+        words,
+      ),
+    ).toEqual({
+      parties: [
+        { seats: 27, color: "#0a3a82", hollow: undefined },
+        { seats: 11, color: "#8a93a6", hollow: true },
+      ],
+      majority: 20,
+      rows: [17, 21],
+      legend: [{ label: "Coalition", color: "#1565d8" }],
+      colors: { ...SHARE_SEATS_COLORS, ink: "#111111" },
+      labels: { total: "seats", majority: "20 = majority" },
+    });
+  });
+
+  it("has no majority label without a majority", () => {
+    const chart = shareSeatsFrom(seatsBlock({ parties: [{ seats: 5, color: "#123456" }] }), words);
+    expect(chart?.labels).toEqual({ total: "seats", majority: undefined });
+  });
+
+  it("is null without a block, or when it doesn't add up", () => {
+    expect(shareSeatsFrom("<p>no chart</p>", words)).toBeNull();
+    expect(shareSeatsFrom(seatsBlock({ parties: [] }), words)).toBeNull();
+    expect(
+      shareSeatsFrom(
+        seatsBlock({ parties: [{ seats: 5, color: "#123456" }], rows: [2, 2] }),
+        words,
+      ),
+    ).toBeNull();
+    expect(shareSeatsFrom(seatsBlock({ parties: [{ seats: 5, color: "red" }] }), words)).toBeNull();
+  });
+
+  it("is not a map, and a map is not a seat chart", () => {
+    const html = seatsBlock({ parties: [{ seats: 5, color: "#123456" }] });
+    expect(shareMapFrom(html)).toBeNull();
+    expect(shareSeatsFrom(block('{"bbox":[0,0,10,10]}'), words)).toBeNull();
   });
 });

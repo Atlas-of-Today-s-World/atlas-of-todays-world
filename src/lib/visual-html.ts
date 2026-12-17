@@ -93,17 +93,36 @@ const HEIGHT_SCRIPT = `<script>(function(){var last=0;function send(){var b=docu
 
 const WHOLE_DOCUMENT = /<!doctype\s|<html[\s>]/i;
 const BODY_END = /<\/body\s*>(?![\s\S]*<\/body\s*>)/i;
+const HEAD_START = /<head\b[^>]*>/i;
+const HTML_START = /<html\b[^>]*>/i;
+const HAS_BASE = /<base[\s>]/i;
+const NEW_TAB = '<base target="_blank">';
+
+/**
+ * Links open in a new tab: inside the sandboxed frame a link would load its
+ * page in the frame, where most sites refuse to be framed. A document with a
+ * <base> of its own keeps it.
+ */
+function linksInNewTab(code: string): string {
+  if (HAS_BASE.test(code)) return code;
+  const start = HEAD_START.exec(code) ?? HTML_START.exec(code);
+  if (!start) return `${NEW_TAB}${code}`;
+  const end = start.index + start[0].length;
+  return `${code.slice(0, end)}${NEW_TAB}${code.slice(end)}`;
+}
 
 /**
  * The stored code → the served document. A fragment (the usual paste) is
  * wrapped in a minimal page — links open in a new tab, no margins; a whole
- * document is kept as it is. Either way the height script goes last in the body.
+ * document is kept as it is, its links opening in a new tab too (unless it has
+ * a <base> of its own). Either way the height script goes last in the body.
  */
 export function visualHtmlDocument(code: string, title: string): string {
   if (WHOLE_DOCUMENT.test(code)) {
-    return BODY_END.test(code)
-      ? code.replace(BODY_END, `${HEIGHT_SCRIPT}</body>`)
-      : `${code}${HEIGHT_SCRIPT}`;
+    const page = linksInNewTab(code);
+    return BODY_END.test(page)
+      ? page.replace(BODY_END, `${HEIGHT_SCRIPT}</body>`)
+      : `${page}${HEIGHT_SCRIPT}`;
   }
   return `<!doctype html>
 <html lang="en">
