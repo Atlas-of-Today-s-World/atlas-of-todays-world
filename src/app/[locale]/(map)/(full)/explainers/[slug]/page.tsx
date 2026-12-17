@@ -3,11 +3,12 @@ import { ArrowRight, Lightbulb, Mail } from "lucide-react";
 import { ARTICLE_BODY, ArticleEnd, ArticleHero, heroWash } from "@/components/atlas/ArticleHero";
 import { kickerVariants } from "@/components/atlas/kicker";
 import { SafeHtml } from "@/components/atlas/SafeHtml";
+import { SourceLink } from "@/components/atlas/ui";
 import Link from "@/components/i18n/Link";
 import { JsonLd } from "@/components/JsonLd";
 import RegionFocus from "@/components/map/RegionFocus";
 import { HtmlFrame } from "@/components/visuals/HtmlFrame";
-import { lines, parseKeyFacts } from "@/features/explainers/model";
+import { parseKeyFacts, parseSources } from "@/features/explainers/model";
 import { getExplainer, getPublishedExplainers } from "@/features/explainers/queries";
 import { getFlags } from "@/features/flags/queries";
 import { countriesOf } from "@/features/geography/model";
@@ -84,7 +85,7 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
   const region = item.region_slug ? atlas.regionBySlug.get(item.region_slug) : undefined;
   const country = item.country_iso3 ? atlas.countryByIso3.get(item.country_iso3) : undefined;
   const { facts, notes } = parseKeyFacts(item.key_facts);
-  const sources = lines(item.sources);
+  const sources = parseSources(item.sources);
   const url = pageUrl(routes.explainer(item.slug), locale);
   const kind = item.kind === "news" || item.kind === "lasting" ? t.kinds[item.kind] : null;
   const words = wordCount(
@@ -242,8 +243,8 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
               {sources.length ? (
                 <ul className="mt-2 flex flex-wrap gap-x-1 text-[13px] leading-relaxed text-[var(--color-ink-soft)]">
                   {sources.map((source, index) => (
-                    <li key={source}>
-                      {source}
+                    <li key={`${source.label}-${index}`}>
+                      <SourceLink href={source.url}>{source.label}</SourceLink>
                       {index < sources.length - 1 ? "," : ""}
                     </li>
                   ))}

@@ -44,3 +44,25 @@ export function parseKeyFacts(text: string): { facts: KeyFact[]; notes: string[]
   }
   return { facts, notes };
 }
+
+/** One source: its name and, optionally, the page it links to. */
+interface Source {
+  label: string;
+  url?: string;
+}
+
+/**
+ * The sources field: one per line, `name` or `name | https://…` (the name
+ * then links to the article). A line that is only a link shows as itself.
+ */
+export function parseSources(text: string): Source[] {
+  return lines(text).map((line) => {
+    const bar = line.lastIndexOf("|");
+    const url = bar < 0 ? "" : line.slice(bar + 1).trim();
+    if (!/^https:\/\/\S+$/.test(url)) {
+      return /^https:\/\/\S+$/.test(line) ? { label: line, url: line } : { label: line };
+    }
+    const label = line.slice(0, bar).trim();
+    return { label: label || url, url };
+  });
+}

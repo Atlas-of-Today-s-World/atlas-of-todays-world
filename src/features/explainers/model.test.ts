@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isExplainerKind, lines, parseKeyFacts } from "./model";
+import { isExplainerKind, lines, parseKeyFacts, parseSources } from "./model";
 
 describe("explainer text fields", () => {
   it("splits lines, trims them and drops the empty ones", () => {
@@ -32,5 +32,27 @@ describe("explainer text fields", () => {
     expect(isExplainerKind("news")).toBe(true);
     expect(isExplainerKind("lasting")).toBe(true);
     expect(isExplainerKind("draft")).toBe(false);
+  });
+});
+
+describe("parseSources", () => {
+  it("reads `name | https://…` as a linked name, other lines as plain names", () => {
+    expect(
+      parseSources(
+        "Atlantic Council | https://www.atlanticcouncil.org/x/\nJNS\n  CFR: A guide | to Eisenkot |  https://www.cfr.org/a  \nhttps://www.jta.org/y",
+      ),
+    ).toEqual([
+      { label: "Atlantic Council", url: "https://www.atlanticcouncil.org/x/" },
+      { label: "JNS" },
+      { label: "CFR: A guide | to Eisenkot", url: "https://www.cfr.org/a" },
+      { label: "https://www.jta.org/y", url: "https://www.jta.org/y" },
+    ]);
+  });
+
+  it("keeps a line whose link is not https as text", () => {
+    expect(parseSources("Old site | http://example.org\nNote | see below")).toEqual([
+      { label: "Old site | http://example.org" },
+      { label: "Note | see below" },
+    ]);
   });
 });
