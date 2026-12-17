@@ -63,14 +63,27 @@ describe("visualHtmlDocument", () => {
     expect(html.trimEnd().endsWith("</html>")).toBe(true);
   });
 
-  it("keeps a whole document as it is and adds the height script before its last </body>", () => {
+  it("keeps a whole document and adds the height script before its last </body>", () => {
     const page = "<!DOCTYPE html><html><head></head><body><p>'</body>' in text</p></BODY></html>";
     const html = visualHtmlDocument(page, "Map");
-    expect(html.startsWith(page.slice(0, 40))).toBe(true);
+    expect(html.startsWith('<!DOCTYPE html><html><head><base target="_blank"></head><body>')).toBe(
+      true,
+    );
     expect(html.endsWith("</script></body></html>")).toBe(true);
     expect(html.lastIndexOf(VISUAL_HTML_HEIGHT_MESSAGE)).toBeGreaterThan(html.indexOf("in text"));
     expect(html).toContain("<p>'</body>' in text</p>");
     expect(visualHtmlDocument("<html><p>x</p></html>", "Map")).toContain(`</html><script>`);
+  });
+
+  it("opens a whole document's links in a new tab unless it has a <base> of its own", () => {
+    expect(
+      visualHtmlDocument('<html lang="en"><head><title>x</title></head></html>', "Map"),
+    ).toContain('<head><base target="_blank"><title>');
+    expect(visualHtmlDocument("<!doctype html><html><header></header></html>", "Map")).toContain(
+      '<html><base target="_blank"><header>',
+    );
+    const own = '<html><head><base href="https://example.org/"></head></html>';
+    expect(visualHtmlDocument(own, "Map")).not.toContain('target="_blank"');
   });
 });
 
