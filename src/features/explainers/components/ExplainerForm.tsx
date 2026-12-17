@@ -244,7 +244,12 @@ export function ExplainerForm({
         ) : null}
       </div>
 
-      <FormField id="sources" label="Sources" hint="One per line." errors={errors.sources}>
+      <FormField
+        id="sources"
+        label="Sources"
+        hint="One per line: the name, or “name | https://…” to link it to the article."
+        errors={errors.sources}
+      >
         <Textarea
           id="sources"
           name="sources"
