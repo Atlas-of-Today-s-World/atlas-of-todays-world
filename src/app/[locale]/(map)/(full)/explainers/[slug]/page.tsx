@@ -8,7 +8,15 @@ import Link from "@/components/i18n/Link";
 import { JsonLd } from "@/components/JsonLd";
 import RegionFocus from "@/components/map/RegionFocus";
 import { HtmlFrame } from "@/components/visuals/HtmlFrame";
-import { parseKeyFacts, parseSources } from "@/features/explainers/model";
+import {
+  citeHtml,
+  citesSources,
+  parseKeyFacts,
+  parseSources,
+  sourceAnchor,
+  splitCitations,
+  stripCitations,
+} from "@/features/explainers/model";
 import { getExplainer, getPublishedExplainers } from "@/features/explainers/queries";
 import { getFlags } from "@/features/flags/queries";
 import { countriesOf } from "@/features/geography/model";
@@ -32,7 +40,7 @@ export async function generateStaticParams() {
 
 /** Meta description: the card summary, else the short answer, cut to what search engines show. */
 const seoDescription = (item: { summary: string; short_answer: string }) =>
-  clampText(item.summary || item.short_answer, DESCRIPTION_MAX);
+  clampText(item.summary || stripCitations(item.short_answer), DESCRIPTION_MAX);
 
 export async function generateMetadata({
   params,
@@ -86,10 +94,18 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
   const country = item.country_iso3 ? atlas.countryByIso3.get(item.country_iso3) : undefined;
   const { facts, notes } = parseKeyFacts(item.key_facts);
   const sources = parseSources(item.sources);
+  const titles = sources.map((source) => source.label);
+  // Numbered sources, with anchors, once the text cites them as `[n]`.
+  const cited = [item.short_answer, item.key_facts, item.body_html].some((text) =>
+    citesSources(text, sources.length),
+  );
+  const cite = (text: string) => <Cited text={text} titles={titles} />;
   const url = pageUrl(routes.explainer(item.slug), locale);
   const kind = item.kind === "news" || item.kind === "lasting" ? t.kinds[item.kind] : null;
   const words = wordCount(
-    [item.short_answer, ...facts.map((fact) => fact.text), item.body_html].join(" "),
+    stripCitations(
+      [item.short_answer, ...facts.map((fact) => fact.text), item.body_html].join(" "),
+    ),
   );
 
   return (
@@ -150,7 +166,7 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
             <section id={SHORT_ANSWER_ID} aria-label={t.shortAnswer} className="max-w-3xl">
               <p className={kickerVariants()}>{t.shortAnswer}</p>
               <p className="mt-2 text-[17px] leading-relaxed text-[var(--color-ink)] sm:text-[19px]">
-                {item.short_answer}
+                {cite(item.short_answer)}
               </p>
             </section>
           ) : null}
@@ -208,7 +224,7 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
                       className="flex flex-col rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5"
                     >
                       <dt className="order-2 mt-2 text-[13.5px] leading-snug text-[var(--color-ink-soft)]">
-                        {fact.text}
+                        {cite(fact.text)}
                       </dt>
                       <dd className="font-display order-1 text-[26px] leading-tight font-bold text-[var(--color-ink)]">
                         {fact.figure}
@@ -222,14 +238,17 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
                   key={note}
                   className="mt-4 max-w-3xl text-[14.5px] leading-relaxed text-[var(--color-ink-soft)]"
                 >
-                  {note}
+                  {cite(note)}
                 </p>
               ))}
             </section>
           ) : null}
 
           {item.body_html ? (
-            <SafeHtml html={item.body_html} className="prose-atlas mt-12 max-w-3xl" />
+            <SafeHtml
+              html={cited ? citeHtml(item.body_html, titles) : item.body_html}
+              className="prose-atlas mt-12 max-w-3xl"
+            />
           ) : null}
 
           {sources.length || item.method_note ? (
@@ -240,7 +259,19 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
               <h2 id="sources-title" className={kickerVariants()}>
                 {t.sources}
               </h2>
-              {sources.length ? (
+              {sources.length && cited ? (
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] leading-relaxed text-[var(--color-ink-soft)] marker:text-[var(--color-ink-muted)]">
+                  {sources.map((source, index) => (
+                    <li
+                      key={`${source.label}-${index}`}
+                      id={sourceAnchor(index + 1)}
+                      className="scroll-mt-24 rounded target:bg-[var(--color-link)]/10"
+                    >
+                      <SourceLink href={source.url}>{source.label}</SourceLink>
+                    </li>
+                  ))}
+                </ol>
+              ) : sources.length ? (
                 <ul className="mt-2 flex flex-wrap gap-x-1 text-[13px] leading-relaxed text-[var(--color-ink-soft)]">
                   {sources.map((source, index) => (
                     <li key={`${source.label}-${index}`}>
@@ -364,7 +395,7 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
             url,
             headline: item.question,
             description: seoDescription(item),
-            abstract: item.short_answer || undefined,
+            abstract: stripCitations(item.short_answer) || undefined,
             images: [`${routes.explainer(item.slug)}/opengraph-image`],
             published: item.published_at ?? undefined,
             modified: item.updated_at,
@@ -378,5 +409,24 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
         )}
       />
     </>
+  );
+}
+
+/** Plain text with its `[n]` citations as footnotes to the source list. */
+function Cited({ text, titles }: { text: string; titles: readonly string[] }) {
+  return splitCitations(text, titles.length).map((part, index) =>
+    typeof part === "string" ? (
+      part
+    ) : (
+      <sup key={index}>
+        <a
+          href={`#${sourceAnchor(part)}`}
+          title={titles[part - 1]}
+          className="text-[var(--color-link)] hover:underline"
+        >
+          [{part}]
+        </a>
+      </sup>
+    ),
   );
 }

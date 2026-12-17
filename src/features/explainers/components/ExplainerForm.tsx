@@ -247,7 +247,7 @@ export function ExplainerForm({
       <FormField
         id="sources"
         label="Sources"
-        hint="One per line: the name, or “name | https://…” to link it to the article."
+        hint="One per line: the name, or “name | https://…” to link it to the article. Type [1] in the text to cite the first source, [2] the second…"
         errors={errors.sources}
       >
         <Textarea

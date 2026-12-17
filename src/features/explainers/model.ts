@@ -66,3 +66,61 @@ export function parseSources(text: string): Source[] {
     return { label: label || url, url };
   });
 }
+
+/**
+ * Citations: `[3]` in an explainer's text cites its third source. Typed as
+ * plain text in the admin (the editor keeps no `<sup>`), drawn on the page as
+ * a footnote that jumps to the numbered source list. A number with no source
+ * stays as it is.
+ */
+const CITATION = /\[(\d{1,3})\]/g;
+
+/** The anchor of source `n` (1-based) in the source list. */
+export const sourceAnchor = (n: number) => `source-${n}`;
+
+/** The text in pieces: strings, and the numbers of the sources it cites. */
+export function splitCitations(text: string, count: number): (string | number)[] {
+  const parts: (string | number)[] = [];
+  let last = 0;
+  for (const match of text.matchAll(CITATION)) {
+    const n = Number(match[1]);
+    if (n < 1 || n > count) continue;
+    if (match.index > last) parts.push(text.slice(last, match.index));
+    parts.push(n);
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
+}
+
+/** Whether the text cites any of the `count` sources. */
+export const citesSources = (text: string, count: number) =>
+  splitCitations(text, count).some((part) => typeof part === "number");
+
+/** The text without its citations, for descriptions and structured data. */
+export const stripCitations = (text: string) => text.replace(CITATION, "");
+
+const escapeAttribute = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * Rich text with its citations as footnotes: `<sup><a href="#source-3"
+ * title="…">[3]</a></sup>`, the markup topics use. Only text between tags
+ * changes; the result still goes through the sanitizer (SafeHtml).
+ */
+export function citeHtml(html: string, titles: readonly string[]): string {
+  return html
+    .split(/(<[^>]*>)/)
+    .map((piece, index) =>
+      index % 2
+        ? piece
+        : splitCitations(piece, titles.length)
+            .map((part) =>
+              typeof part === "number"
+                ? `<sup><a href="#${sourceAnchor(part)}" title="${escapeAttribute(titles[part - 1] ?? "")}">[${part}]</a></sup>`
+                : part,
+            )
+            .join(""),
+    )
+    .join("");
+}
