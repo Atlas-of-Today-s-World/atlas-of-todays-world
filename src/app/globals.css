@@ -511,9 +511,9 @@ body {
   text-decoration: none;
 }
 
-/* The source a citation jumped to: clear of the sticky header, and marked. */
+/* The source a citation jumped to: clear of the bars at the top, and marked. */
 .prose-atlas li[id] {
-  scroll-margin-top: 8rem;
+  scroll-margin-top: 5rem;
 }
 
 .prose-atlas li[id]:target {

@@ -1,8 +1,6 @@
 "use client";
 
 import { useRef } from "react";
-import { UNDER_HEADER_BAR } from "@/config/layout";
-import { cn } from "@/lib/cn";
 import { useScrollFrame } from "@/lib/use-scroll-frame";
 
 /**
@@ -23,11 +21,7 @@ export function ReadingProgress() {
   });
 
   return (
-    <div
-      ref={holder}
-      aria-hidden
-      className={cn("z-header sticky h-0 print:hidden", UNDER_HEADER_BAR)}
-    >
+    <div ref={holder} aria-hidden className="z-header sticky top-0 h-0 print:hidden">
       <div
         ref={bar}
         className="absolute inset-x-0 top-0 h-1 origin-left [transform:scaleX(0)] bg-[var(--color-accent)]"

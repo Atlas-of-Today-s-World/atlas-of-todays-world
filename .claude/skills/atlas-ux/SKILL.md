@@ -69,7 +69,7 @@ for every long-form type:
   the hash (`OpenOnHash`), so it can be shared and reloaded. Never change the anchor scheme.
 - Show published and updated dates as `<time dateTime>`; show "Updated" only when it differs.
   Chapters show their own updated date.
-- Reading aids are `ReadingProgress` (sticky under the header, `UNDER_HEADER_BAR`) and, on phones,
+- Reading aids are `ReadingProgress` (sticky at the top of the scrolling part; the header stands above it) and, on phones,
   `TopicJumpBar`. Do not add another sticky bar.
 - Timelines run oldest to newest in one `Rail` (limits: `atlas-content`).
 - Optional depth goes into `<details>` (`Accordion`), which works without JavaScript. Never put the

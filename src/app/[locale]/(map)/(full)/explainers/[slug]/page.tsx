@@ -265,7 +265,7 @@ export default async function ExplainerPage({ params }: PageProps<"/[locale]/exp
                     <li
                       key={`${source.label}-${index}`}
                       id={sourceAnchor(index + 1)}
-                      className="scroll-mt-24 rounded target:bg-[var(--color-link)]/10"
+                      className="scroll-mt-8 rounded target:bg-[var(--color-link)]/10"
                     >
                       <SourceLink href={source.url}>{source.label}</SourceLink>
                     </li>

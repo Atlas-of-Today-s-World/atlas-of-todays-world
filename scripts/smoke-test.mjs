@@ -170,9 +170,10 @@ async function main() {
 
   process.stdout.write("\nContent and relations\n");
   await check("entry links its global issue", async () => {
-    const text = visible((await get("/entries/migrant-smuggling")).body);
-    assert(text.includes("Migrant Smuggling"), "missing title");
-    assert(/Migration Routes/i.test(text), "missing global issue");
+    const { body } = await get("/entries/migrant-smuggling");
+    assert(visible(body).includes("Migrant Smuggling"), "missing title");
+    // The link, not the issue's name: editors rename issues in the admin.
+    assert(/<a [^>]*href="\/global-issue\/[^"]+"[^>]*>[^<]+/.test(body), "missing global issue");
   });
 
   await check("removed news redirects to entries", async () => {

@@ -4,7 +4,7 @@ import { type RefObject, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { useMessages } from "@/components/i18n/LocaleProvider";
 import { Popover } from "@/components/ui/popover";
-import { TOUCH_MIN_PX, UNDER_HEADER_BAR } from "@/config/layout";
+import { TOUCH_MIN_PX } from "@/config/layout";
 import { format } from "@/lib/i18n/messages";
 import { cn } from "@/lib/cn";
 import { useScrollFrame } from "@/lib/use-scroll-frame";
@@ -54,10 +54,7 @@ export function TopicJumpBar({
   const current = topics[index];
 
   return (
-    <div
-      ref={holder}
-      className={cn("z-controls sticky h-0 md:hidden print:hidden", UNDER_HEADER_BAR)}
-    >
+    <div ref={holder} className="z-controls sticky top-0 h-0 md:hidden print:hidden">
       <nav
         aria-label={t.jumpToTopic}
         className={cn(
