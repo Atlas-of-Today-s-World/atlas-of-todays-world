@@ -167,7 +167,7 @@ export function DossierExplorer({
           id={id}
           data-dossier-panel
           className={cn(
-            "scroll-mt-32 md:scroll-mt-24",
+            "scroll-mt-16 md:scroll-mt-8",
             open === id ? "block" : "hidden print:block",
           )}
         >

@@ -37,7 +37,13 @@ export async function PagesShell({
     // A column at least the window's height: on short pages (no search results,
     // sign-in) the footer stays at the bottom instead of floating mid-screen.
     <div className="flex min-h-dvh flex-col bg-white text-[var(--color-ink)]">
-      <Header bar newsletter={newsletter} captcha={captchaEnabled()} nav={nav} socials={socials} />
+      <Header
+        bar="page"
+        newsletter={newsletter}
+        captcha={captchaEnabled()}
+        nav={nav}
+        socials={socials}
+      />
       <div
         id="content"
         tabIndex={-1}

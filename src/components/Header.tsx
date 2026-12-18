@@ -3,7 +3,7 @@
 import Link from "@/components/i18n/Link";
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type WheelEvent } from "react";
 import { ArrowLeft, Menu } from "lucide-react";
 import { RAIL_OFFSET, isFullPage, isHome, railKind } from "@/config/layout";
 import { activeItemId } from "@/features/navigation/active";
@@ -23,6 +23,11 @@ const loadMenuDialog = () => import("./MenuDialog");
 const MenuDialog = dynamic(loadMenuDialog);
 const preloadMenuDialog = () => void loadMenuDialog();
 
+/** The wheel over the bar scrolls the page under it, as if the bar were part of it. */
+const scrollFrame = (event: WheelEvent) => {
+  if (!event.ctrlKey) document.getElementById("content")?.scrollBy({ top: event.deltaY });
+};
+
 /**
  * The one site header, in two looks:
  * - the home map: transparent, only the logo and buttons over the globe, so the
@@ -40,15 +45,19 @@ const preloadMenuDialog = () => void loadMenuDialog();
 export default function Header({
   newsletter = true,
   captcha,
-  bar = false,
+  bar,
   nav,
   socials,
 }: {
   newsletter?: boolean;
   /** The menu's newsletter form shows Turnstile (`captchaEnabled()`, read on the server). */
   captcha: boolean;
-  /** Pages that render the header themselves (full-width pages, pages without the globe). */
-  bar?: boolean;
+  /**
+   * Pages that render the header themselves: `page` sticks to the top of a page
+   * that scrolls in the window (PagesShell), `frame` stands above a page that
+   * scrolls in its own frame (FullPage).
+   */
+  bar?: "page" | "frame";
   nav: Navigation;
   socials: readonly SocialLink[];
 }) {
@@ -107,8 +116,11 @@ export default function Header({
         className={cn(
           "bg-[var(--color-space-deep)] text-white",
           layer,
-          bar ? "sticky top-0" : "absolute inset-x-0 top-0",
+          bar === "page" && "sticky top-0",
+          bar === "frame" && "relative shrink-0",
+          !bar && "absolute inset-x-0 top-0",
         )}
+        onWheel={bar === "frame" && !menuOpen ? scrollFrame : undefined}
       >
         <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-8">
           <Link

@@ -65,11 +65,6 @@ export const MOBILE_SHEET = {
  */
 export const GLOBE_WAKE_MOBILE = "bottom-[calc(58dvh+1.25rem)]";
 /**
- * Sticky offset right under the dark header bar of full-width pages (Header
- * `bar`, `h-16`): the reading progress and the chapters bar of a topic.
- */
-export const UNDER_HEADER_BAR = "top-16";
-/**
  * A link only keyboard users see: hidden until it takes focus, then a white pill
  * top left above everything ("Skip to content", the home's way to the country list).
  */
