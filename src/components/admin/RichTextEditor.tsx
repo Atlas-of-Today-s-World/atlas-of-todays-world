@@ -23,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { uploadImage } from "@/features/uploads/upload";
 import { ACCEPT_IMAGES } from "@/lib/upload-rules";
 import { INLINE_TEXT_COLORS, INLINE_TEXT_SIZES } from "@/lib/text/inline-styles";
+import { AuthorCardNode, type EditorAuthor } from "./author-card-node";
 import { TextColorMark, TextSizeMark } from "./inline-style-marks";
 
 /**
@@ -59,10 +60,12 @@ const linkPattern = (sitePaths: boolean) =>
 
 /**
  * Keeps the small number of a citation (`<sup><a href="#ref-3">3</a></sup>`).
- * There is no button for it: citations come with the text.
+ * There is no button for it: citations come with the text. Above the link's
+ * priority (1000), so the number stays around its link, as the page styles it.
  */
 const Superscript = Mark.create({
   name: "superscript",
+  priority: 1001,
   parseHTML: () => [{ tag: "sup" }],
   renderHTML: () => ["sup", 0],
 });
@@ -77,6 +80,8 @@ const Superscript = Mark.create({
  * `compact`: a shorter box for many short texts on one page (timeline events).
  * `variant="popup"`: a map point's popup — no headings, quotes or images, but
  * text colour and size from the fixed set (lib/text/inline-styles).
+ * `authors`: offers the "Author profile" menu, which sets the short profile of
+ * one of them under the block with the cursor (a section's heading).
  */
 export function RichTextEditor({
   name,
@@ -85,6 +90,7 @@ export function RichTextEditor({
   sitePaths = false,
   compact = false,
   variant = "article",
+  authors = [],
   onChange,
 }: {
   name?: string;
@@ -93,6 +99,7 @@ export function RichTextEditor({
   sitePaths?: boolean;
   compact?: boolean;
   variant?: "article" | "popup";
+  authors?: EditorAuthor[];
   onChange?: (html: string) => void;
 }) {
   const [html, setHtml] = useState(initialHtml);
@@ -120,7 +127,12 @@ export function RichTextEditor({
       }),
       ...(popup
         ? [TextColorMark, TextSizeMark]
-        : [Image.configure({ inline: false }), Anchor, Superscript]),
+        : [
+            Image.configure({ inline: false }),
+            Anchor,
+            Superscript,
+            AuthorCardNode.configure({ authors }),
+          ]),
     ],
     content: initialHtml,
     editorProps: {
@@ -143,7 +155,9 @@ export function RichTextEditor({
 
   return (
     <div className="rounded-xl border border-[var(--color-field-border)] focus-within:border-[var(--color-accent)]">
-      {editor ? <Toolbar editor={editor} sitePaths={sitePaths} popup={popup} /> : null}
+      {editor ? (
+        <Toolbar editor={editor} sitePaths={sitePaths} popup={popup} authors={authors} />
+      ) : null}
       <EditorContent editor={editor} />
       {name ? <input type="hidden" name={name} value={html} /> : null}
     </div>
@@ -151,6 +165,40 @@ export function RichTextEditor({
 }
 
 const NO_STYLE = "";
+
+const TOOLBAR_SELECT =
+  "h-(--touch-min) rounded-lg border-0 bg-transparent px-2 text-[12.5px] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]/50";
+
+/** Sets an author's short profile under the top-level block with the cursor. */
+function AuthorSelect({ editor, authors }: { editor: Editor; authors: EditorAuthor[] }) {
+  return (
+    <select
+      aria-label="Insert an author profile"
+      value=""
+      onChange={(event) => {
+        const id = event.target.value;
+        if (!id) return;
+        const { $to } = editor.state.selection;
+        editor
+          .chain()
+          .focus()
+          .insertContentAt($to.depth ? $to.after(1) : $to.pos, {
+            type: AuthorCardNode.name,
+            attrs: { id },
+          })
+          .run();
+      }}
+      className={TOOLBAR_SELECT}
+    >
+      <option value="">Author profile</option>
+      {authors.map((author) => (
+        <option key={author.id} value={author.id}>
+          {author.name}
+        </option>
+      ))}
+    </select>
+  );
+}
 
 /** Colour and size of the selected text (popup variant). */
 function InlineStyleSelects({ editor }: { editor: Editor }) {
@@ -160,15 +208,13 @@ function InlineStyleSelects({ editor }: { editor: Editor }) {
     const chain = editor.chain().focus();
     (value ? chain.setMark(mark, { value }) : chain.unsetMark(mark)).run();
   };
-  const select =
-    "h-(--touch-min) rounded-lg border-0 bg-transparent px-2 text-[12.5px] text-[var(--color-ink-soft)] hover:bg-[var(--color-line)]/50";
   return (
     <>
       <select
         aria-label="Text colour"
         value={color}
         onChange={(event) => apply("textColor", event.target.value)}
-        className={select}
+        className={TOOLBAR_SELECT}
       >
         <option value={NO_STYLE}>Colour</option>
         {Object.keys(INLINE_TEXT_COLORS).map((name) => (
@@ -181,7 +227,7 @@ function InlineStyleSelects({ editor }: { editor: Editor }) {
         aria-label="Text size"
         value={size}
         onChange={(event) => apply("textSize", event.target.value)}
-        className={select}
+        className={TOOLBAR_SELECT}
       >
         <option value={NO_STYLE}>Size</option>
         {Object.keys(INLINE_TEXT_SIZES).map((name) => (
@@ -198,10 +244,12 @@ function Toolbar({
   editor,
   sitePaths,
   popup,
+  authors,
 }: {
   editor: Editor;
   sitePaths: boolean;
   popup: boolean;
+  authors: EditorAuthor[];
 }) {
   // The hidden image field is opened by id (React Compiler: no ref
   // in the toolbar object created during render).
@@ -319,6 +367,7 @@ function Toolbar({
             </button>
           ))}
         {popup ? <InlineStyleSelects editor={editor} /> : null}
+        {!popup && authors.length ? <AuthorSelect editor={editor} authors={authors} /> : null}
         <input
           id={fileId}
           type="file"

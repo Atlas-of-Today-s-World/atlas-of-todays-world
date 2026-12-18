@@ -118,6 +118,11 @@ export default async function EditEntryPage({
     isEntry && tab === "visuals" ? topicVisualsForEdit(id) : null,
     isEntry && tab === "visuals" ? getCountryGroups() : undefined,
   ]);
+  // The entry's own authors, in their order: the profiles a chapter can show at a section.
+  const entryAuthors = [entry.author_id, ...entry.coauthor_ids].flatMap((authorId) => {
+    const author = authors.find((item) => item.id === authorId);
+    return author ? [{ id: author.id, name: author.name }] : [];
+  });
   const visualsHref = (visualId: string | null) =>
     adminRoutes.content(id, visualId ? { tab: "visuals", visual: visualId } : { tab: "visuals" });
 
@@ -158,6 +163,7 @@ export default async function EditEntryPage({
                   entryId={entry.id}
                   initial={parts.chapters}
                   names={parts.stamps.names}
+                  authors={entryAuthors}
                 />
               ) : null}
               {timeline ? (

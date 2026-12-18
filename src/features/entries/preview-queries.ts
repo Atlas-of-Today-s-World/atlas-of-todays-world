@@ -3,6 +3,7 @@ import { DEFAULT_LOCALE } from "@/lib/i18n/config";
 import { must } from "@/lib/db/result";
 import { sanitizeRichHtml } from "@/lib/security/sanitize";
 import { createPublicClient } from "@/lib/supabase/public";
+import { authorMarkIds } from "@/lib/text/author-marks";
 import type { VisualRow } from "@/features/visuals/rows";
 import type { Encyclopedia, Entry } from "./types";
 import { toSummary } from "./rows";
@@ -12,6 +13,7 @@ import {
   type NoteRow,
   type ResourceRow,
   type TileRow,
+  authorProfiles,
   toEncyclopedia,
 } from "./topic-queries";
 
@@ -57,6 +59,10 @@ export async function getPreview(token: string): Promise<Preview | null> {
     ...chapter,
     visuals: rows.filter((row) => row.chapter_position === chapter.position),
   }));
+  const sectionAuthors = await authorProfiles(
+    client,
+    authorMarkIds(chapters.map((chapter) => chapter.body_html)),
+  );
   return {
     ...meta,
     kind: "entry",
@@ -64,6 +70,7 @@ export async function getPreview(token: string): Promise<Preview | null> {
       summary_points: parts.summary_points,
       author: parts.author as AuthorRow | null,
       coauthors: coauthors.data ?? [],
+      sectionAuthors,
       chapters,
       resources: parts.resources as unknown as ResourceRow[],
       tiles: parts.tiles as unknown as TileRow[],

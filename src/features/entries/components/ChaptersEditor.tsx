@@ -16,6 +16,7 @@ import type { EditableChapter } from "@/features/entries/types";
 import { CHAPTER_OVERVIEW_MAX, MAX_CHAPTERS } from "../constants";
 import { EditStamp } from "./EditStamp";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
+import type { EditorAuthor } from "@/components/admin/author-card-node";
 import { UploadField } from "@/components/admin/UploadField";
 import { swap } from "@/lib/array";
 
@@ -43,11 +44,14 @@ export function ChaptersEditor({
   entryId,
   initial,
   names = {},
+  authors = [],
 }: {
   entryId: string;
   initial: EditableChapter[];
   /** Editors' names for the "created by / edited by" line of each chapter. */
   names?: Record<string, string>;
+  /** The entry's author and co-authors: their profiles can be set into a chapter's text. */
+  authors?: EditorAuthor[];
 }) {
   // Keys of saved chapters by order — same on the server and in the browser (hydration).
   const [chapters, setChapters] = useState<Chapter[]>(() =>
@@ -204,7 +208,13 @@ export function ChaptersEditor({
                   name="body_html"
                   initialHtml={chapter.body_html}
                   label={`Chapter ${index + 1} text`}
+                  authors={authors}
                 />
+                <p className="text-[12px] text-[var(--color-ink-muted)]">
+                  {authors.length
+                    ? "Several authors in one chapter: put the cursor in a section's heading and pick its author under “Author profile”. The short profile appears right below the heading and no longer at the end of the entry."
+                    : "To show an author's short profile at a section, first choose the entry's author and co-authors in the Article tab."}
+                </p>
               </div>
             </fieldset>
           );
