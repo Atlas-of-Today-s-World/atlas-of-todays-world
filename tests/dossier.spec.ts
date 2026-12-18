@@ -169,8 +169,9 @@ test("SEO & GEO: valid Article graph, author profile and a Markdown version", as
 
   await page.goto(`/entries/${slug}`);
   await page.getByText(`About the author: E2E Autorka ${run}`).click();
-  await page.getByRole("link", { name: `Articles by E2E Autorka ${run}` }).click();
-  await expect(page).toHaveURL((url) => url.pathname === `/authors/${authorSlug}`);
+  // The bio unfolds in place: nothing on the entry leads away to the author's page.
+  await expect(page.locator('#content a[href*="/authors/"]')).toHaveCount(0);
+  await page.goto(`/authors/${authorSlug}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(`E2E Autorka ${run}`);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
 });
