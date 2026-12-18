@@ -29,6 +29,8 @@ export interface Row {
   author_name: string | null;
   published_on: string | null;
   updated_at: string;
+  /** Read by the lists only (the entry page has it in its SEO fields). */
+  noindex?: boolean;
   reading_minutes: number | null;
   entry_countries: { country_iso3: string }[];
   /** Author profile (byline with a public page); null for free-text bylines. */
@@ -53,6 +55,7 @@ export function toSummary(row: Row, languages: Locale[] = [DEFAULT_LOCALE]): Ent
     published: row.published_on ?? undefined,
     updated: row.updated_at.slice(0, 10),
     readingMinutes: row.reading_minutes ?? undefined,
+    noindex: row.noindex,
   };
 }
 

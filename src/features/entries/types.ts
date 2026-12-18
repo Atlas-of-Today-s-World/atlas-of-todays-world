@@ -37,6 +37,8 @@ export interface EntrySummary {
   readingMinutes?: number;
   /** Languages it is published in — for hreflang. */
   languages: Locale[];
+  /** Hidden from search engines (SEO tab): left out of sitemaps, feeds and llms.txt. */
+  noindex?: boolean;
 }
 
 export interface Entry extends EntrySummary {
@@ -53,6 +55,8 @@ export interface AuthorArticle {
   title: string;
   category: NewsCategory;
   published?: string;
+  /** Hidden from search engines (SEO tab). */
+  noindex: boolean;
 }
 
 export interface EntryChapter {

@@ -64,6 +64,10 @@ const getLastModified = unstable_cache(
 
 const articleDate = (item: EntrySummary) => item.updated ?? item.published;
 
+/** The entries search engines, feed readers and language models may list (not noindex). */
+const getIndexedEntries = async () =>
+  (await getEncyclopediaEntries()).filter((item) => !item.noindex);
+
 // ---------------------------------------------------------------------------
 // Sitemaps
 // ---------------------------------------------------------------------------
@@ -75,7 +79,7 @@ export type SitemapName = (typeof SITEMAPS)[number];
 export async function getSitemaps(): Promise<Record<SitemapName, SitemapUrl[]>> {
   const [atlas, entries, authors, stamps, positions, explainers] = await Promise.all([
     getAtlas(),
-    getEncyclopediaEntries(),
+    getIndexedEntries(),
     getAuthors(),
     getLastModified(),
     getOpenPositions(),
@@ -169,7 +173,7 @@ export async function getSitemaps(): Promise<Record<SitemapName, SitemapUrl[]>> 
 
 /** Latest entries (full text) for the RSS and Atom feeds of a language. */
 export async function getFeedItems(locale: Locale, limit = 30): Promise<FeedItem[]> {
-  const entries = await getEncyclopediaEntries();
+  const entries = await getIndexedEntries();
   const t = await getMessagesFor(locale);
   const recent = entries
     .filter((item) => item.published)
@@ -322,7 +326,7 @@ function head(
 export async function getLlmsTxt(locale: Locale): Promise<string> {
   const [data, entries, site, t] = await Promise.all([
     getAtlasData(),
-    getEncyclopediaEntries(),
+    getIndexedEntries(),
     getSiteSettings(),
     getMessagesFor(locale),
   ]);
@@ -362,7 +366,7 @@ function countryData(
 export async function getLlmsFullTxt(locale: Locale): Promise<string> {
   const [data, entries, site, t, textsByLocale] = await Promise.all([
     getAtlasData(),
-    getEncyclopediaEntries(),
+    getIndexedEntries(),
     getSiteSettings(),
     getMessagesFor(locale),
     Promise.all(LOCALES.map((language) => getMessagesFor(language))),

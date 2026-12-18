@@ -21,7 +21,7 @@ function listPublished(kind: ArticleKind) {
       const data = must(
         await createPublicClient()
           .from("entries")
-          .select(COLUMNS)
+          .select(`${COLUMNS}, noindex`)
           .eq("status", "published")
           .eq("kind", kind)
           .is("translation_of", null)
@@ -49,7 +49,7 @@ export function getArticlesByAuthor(authorSlug: string): Promise<AuthorArticle[]
       const data = must(
         await createPublicClient()
           .from("entries")
-          .select("slug, kind, title, category, published_on, authors!inner(slug)")
+          .select("slug, kind, title, category, published_on, noindex, authors!inner(slug)")
           .eq("status", "published")
           .is("translation_of", null)
           .eq("authors.slug", authorSlug)
@@ -63,9 +63,10 @@ export function getArticlesByAuthor(authorSlug: string): Promise<AuthorArticle[]
         title: row.title,
         category: row.category as NewsCategory,
         published: row.published_on ?? undefined,
+        noindex: row.noindex,
       }));
     },
-    ["author-articles", authorSlug],
+    ["author-articles-noindex", authorSlug],
     { tags: [tags.entries], revalidate: PUBLIC_REVALIDATE_SECONDS },
   )();
 }
