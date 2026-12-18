@@ -9,16 +9,20 @@ import { INLINE_STYLE_CLASSES } from "../text/inline-styles";
  * import) goes through the same filter.
  */
 /**
- * Anchor of a heading (`<h2 id="data">`, linked as /about#data): lowercase
+ * Anchor in a text (`<h2 id="data">`, linked as /about#data): lowercase
  * words joined by hyphens, starting with a letter — so it can't name a
  * browser global or an id the app uses with a leading underscore/capital.
  */
-const HEADING_ID = /^[a-z][a-z0-9-]{0,62}$/;
+const ANCHOR_ID = /^[a-z][a-z0-9-]{0,62}$/;
 
-/** A heading keeps its `id` only in the shape above; any other id is dropped. */
-const headingAnchor: sanitizeHtml.Transformer = (tagName, attribs) => {
+/**
+ * A heading — or a list item, the target of a numbered citation
+ * (`<li id="ref-3">`, linked as `#ref-3`) — keeps its `id` only in the shape
+ * above; any other id is dropped.
+ */
+const anchor: sanitizeHtml.Transformer = (tagName, attribs) => {
   const { id, ...rest } = attribs;
-  return { tagName, attribs: id && HEADING_ID.test(id) ? { ...rest, id } : rest };
+  return { tagName, attribs: id && ANCHOR_ID.test(id) ? { ...rest, id } : rest };
 };
 
 const OPTIONS: sanitizeHtml.IOptions = {
@@ -57,6 +61,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     h2: ["id"],
     h3: ["id"],
     h4: ["id"],
+    li: ["id"],
   },
   allowedSchemes: ["https", "mailto"],
   allowedSchemesByTag: { img: ["https"] },
@@ -65,9 +70,10 @@ const OPTIONS: sanitizeHtml.IOptions = {
     // Outbound links must not get access to our window.
     a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }),
     img: sanitizeHtml.simpleTransform("img", { loading: "lazy" }),
-    h2: headingAnchor,
-    h3: headingAnchor,
-    h4: headingAnchor,
+    h2: anchor,
+    h3: anchor,
+    h4: anchor,
+    li: anchor,
   },
   // Pictures only from our own photos and the photo origins the site already
   // trusts (lib/images): one from anywhere else would be a tracking pixel in every

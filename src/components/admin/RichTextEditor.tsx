@@ -2,7 +2,7 @@
 
 import Image from "@tiptap/extension-image";
 import Link from "@tiptap/extension-link";
-import { EditorContent, Extension, useEditor, type Editor } from "@tiptap/react";
+import { EditorContent, Extension, Mark, useEditor, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import {
   Bold,
@@ -26,16 +26,17 @@ import { INLINE_TEXT_COLORS, INLINE_TEXT_SIZES } from "@/lib/text/inline-styles"
 import { TextColorMark, TextSizeMark } from "./inline-style-marks";
 
 /**
- * Keeps a heading's anchor (`<h2 id="data">`, linked as /about#data) when the
- * text is edited. Editors don't set it here; it isn't copied to the next
- * block on Enter. The sanitizer decides which ids survive.
+ * Keeps an anchor — a heading's (`<h2 id="data">`, linked as /about#data) or a
+ * numbered source's (`<li id="ref-3">`) — when the text is edited. Editors
+ * don't set it here; it isn't copied to the next block on Enter. The sanitizer
+ * decides which ids survive.
  */
-const HeadingAnchor = Extension.create({
-  name: "headingAnchor",
+const Anchor = Extension.create({
+  name: "anchor",
   addGlobalAttributes() {
     return [
       {
-        types: ["heading"],
+        types: ["heading", "listItem"],
         attributes: {
           id: {
             default: null,
@@ -49,9 +50,22 @@ const HeadingAnchor = Extension.create({
   },
 });
 
-/** Link targets: https and mailto; with `sitePaths` also a path on this site ("/privacy"). */
+/**
+ * Link targets: https, mailto and an anchor in the same text (`#ref-3`); with
+ * `sitePaths` also a path on this site ("/privacy").
+ */
 const linkPattern = (sitePaths: boolean) =>
-  sitePaths ? /^(https:\/\/|mailto:|\/(?![/\\]))/ : /^(https:\/\/|mailto:)/;
+  sitePaths ? /^(https:\/\/|mailto:|#|\/(?![/\\]))/ : /^(https:\/\/|mailto:|#)/;
+
+/**
+ * Keeps the small number of a citation (`<sup><a href="#ref-3">3</a></sup>`).
+ * There is no button for it: citations come with the text.
+ */
+const Superscript = Mark.create({
+  name: "superscript",
+  parseHTML: () => [{ tag: "sup" }],
+  renderHTML: () => ["sup", 0],
+});
 
 /**
  * Text editor (ARCHITEKTURA 5.3): TipTap with only allowed extensions —
@@ -106,7 +120,7 @@ export function RichTextEditor({
       }),
       ...(popup
         ? [TextColorMark, TextSizeMark]
-        : [Image.configure({ inline: false }), HeadingAnchor]),
+        : [Image.configure({ inline: false }), Anchor, Superscript]),
     ],
     content: initialHtml,
     editorProps: {

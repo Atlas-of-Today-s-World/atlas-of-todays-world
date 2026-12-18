@@ -120,6 +120,8 @@ interface EntrySeo {
 export interface Encyclopedia extends Entry {
   summaryPoints: string[];
   authorProfile?: EntryAuthor;
+  /** Further authors, shown after the lead author (only with `authorProfile`). */
+  coauthors: EntryAuthor[];
   chapters: EntryChapter[];
   resources: ResourceItem[];
   /** The topic's own resource tiles, each with its content. */
@@ -167,6 +169,7 @@ export interface EditableEntry extends EditorialRow {
   countries: string[];
   summary_points: string[];
   author_id: string | null;
+  coauthor_ids: string[];
   map_layers: string[];
   hero_background: string | null;
   planned_stage: string;

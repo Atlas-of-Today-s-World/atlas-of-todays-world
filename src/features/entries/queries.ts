@@ -40,19 +40,25 @@ function listPublished(kind: ArticleKind) {
 export const getEncyclopediaEntries = listPublished("entry");
 
 /**
- * Cached per author (a new profile is a cache miss, not a stale list);
+ * Written alone or with others. Cached per author (a new profile is a cache miss, not a stale list);
  * publishing revalidates `entries`.
  */
 export function getArticlesByAuthor(authorSlug: string): Promise<AuthorArticle[]> {
   return unstable_cache(
     async () => {
+      const client = createPublicClient();
+      const author = must(
+        await client.from("authors").select("id").eq("slug", authorSlug).maybeSingle(),
+        "authors",
+      );
+      if (!author) return [];
       const data = must(
-        await createPublicClient()
+        await client
           .from("entries")
-          .select("slug, kind, title, category, published_on, noindex, authors!inner(slug)")
+          .select("slug, kind, title, category, published_on, noindex")
           .eq("status", "published")
           .is("translation_of", null)
-          .eq("authors.slug", authorSlug)
+          .or(`author_id.eq.${author.id},coauthor_ids.cs.{${author.id}}`)
           .order("published_on", { ascending: false, nullsFirst: false })
           .limit(500),
         "entries",
@@ -66,7 +72,7 @@ export function getArticlesByAuthor(authorSlug: string): Promise<AuthorArticle[]
         noindex: row.noindex,
       }));
     },
-    ["author-articles-noindex", authorSlug],
+    ["author-articles-coauthors", authorSlug],
     { tags: [tags.entries], revalidate: PUBLIC_REVALIDATE_SECONDS },
   )();
 }

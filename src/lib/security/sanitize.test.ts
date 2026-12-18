@@ -114,6 +114,13 @@ describe("sanitizeRichHtml", () => {
     expect(sanitizeRichHtml('<p id="data">p</p>')).toBe("<p>p</p>");
   });
 
+  it("keeps a numbered citation and the list item it links to", () => {
+    const cited =
+      '<p>Text<sup><a href="#ch1-ref-2" rel="noopener noreferrer">2</a></sup></p><ol><li id="ch1-ref-2">Source</li></ol>';
+    expect(sanitizeRichHtml(cited)).toBe(cited);
+    expect(sanitizeRichHtml('<ol><li id="__next">x</li></ol>')).toBe("<ol><li>x</li></ol>");
+  });
+
   it("a mailto link passes", () => {
     expect(sanitizeRichHtml('<a href="mailto:a@b.cz">a</a>')).toContain('href="mailto:a@b.cz"');
   });

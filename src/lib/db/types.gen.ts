@@ -325,6 +325,7 @@ export type Database = {
           approved_by: string | null
           area_id: string | null
           author_id: string | null
+          coauthor_ids: string[]
           author_name: string | null
           body_html: string
           category: string
@@ -371,6 +372,7 @@ export type Database = {
           approved_by?: string | null
           area_id?: string | null
           author_id?: string | null
+          coauthor_ids?: string[]
           author_name?: string | null
           body_html?: string
           category: string
@@ -417,6 +419,7 @@ export type Database = {
           approved_by?: string | null
           area_id?: string | null
           author_id?: string | null
+          coauthor_ids?: string[]
           author_name?: string | null
           body_html?: string
           category?: string
@@ -3088,6 +3091,16 @@ export type Database = {
           resources: Json
           summary_points: string[]
           tiles: Json
+        }[]
+      }
+      entry_preview_coauthors: {
+        Args: { p_token: string }
+        Returns: {
+          bio: string
+          name: string
+          photo_url: string | null
+          positionality: string
+          works_html: string
         }[]
       }
       entry_preview_visuals: {

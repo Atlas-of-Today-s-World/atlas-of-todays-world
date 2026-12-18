@@ -84,12 +84,12 @@ function body(item: Entry, t: Messages["article"]): string {
           )
           .join("\n")}`,
       );
-    if (item.authorProfile?.bio)
-      parts.push(
-        `## ${t.aboutAuthor.replace("{name}", item.authorProfile.name)}\n\n${item.authorProfile.bio}`,
-      );
-    if (item.authorProfile?.worksHtml)
-      parts.push(`### ${t.selectedWorks}\n\n${htmlToMarkdown(item.authorProfile.worksHtml)}`);
+    for (const author of item.authorProfile ? [item.authorProfile, ...item.coauthors] : []) {
+      if (author.bio)
+        parts.push(`## ${t.aboutAuthor.replace("{name}", author.name)}\n\n${author.bio}`);
+      if (author.worksHtml)
+        parts.push(`### ${t.selectedWorks}\n\n${htmlToMarkdown(author.worksHtml)}`);
+    }
   }
   return parts.join("\n\n");
 }

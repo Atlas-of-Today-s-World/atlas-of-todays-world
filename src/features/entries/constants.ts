@@ -348,3 +348,6 @@ export const STATUS_LABEL: Record<EntryStatus, string> = {
 
 /** Longest chapter Overview (DB `entry_chapters_overview_length`). */
 export const CHAPTER_OVERVIEW_MAX = 3000;
+
+/** Further author profiles of one entry (DB `entries_coauthor_ids_check`). */
+export const COAUTHORS_MAX = 12;

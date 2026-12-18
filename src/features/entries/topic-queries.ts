@@ -11,7 +11,7 @@ import { toTileIcon } from "./constants";
 import { EVENT_COLUMNS, toTimeline, type EventRow } from "@/features/timelines/rows";
 import { toVisualItems, VISUAL_COLUMNS, type VisualRow } from "@/features/visuals/rows";
 import { BASE_COLUMNS, pickVersion, type Row, TILE_COLUMNS, toSummary } from "./rows";
-import type { Encyclopedia, Entry, LearnMoreTile } from "./types";
+import type { Encyclopedia, Entry, EntryAuthor, LearnMoreTile } from "./types";
 
 /**
  * Encyclopedia entries (P9): the public topic page with its chapters, author,
@@ -90,6 +90,8 @@ interface FaqRow {
 interface EncyclopediaParts {
   summary_points: string[];
   author: AuthorRow | null;
+  /** Further authors, in the order they are shown. */
+  coauthors?: AuthorRow[];
   chapters: ChapterRow[];
   resources: ResourceRow[];
   tiles?: TileRow[];
@@ -111,6 +113,15 @@ interface EncyclopediaParts {
 }
 
 const optional = (value: string | null | undefined) => value?.trim() || undefined;
+
+const toEntryAuthor = (author: AuthorRow): EntryAuthor => ({
+  name: author.name,
+  slug: author.slug,
+  photo: author.photo_url ?? undefined,
+  bio: author.bio,
+  positionality: author.positionality,
+  worksHtml: sanitizeRichHtml(author.works_html ?? ""),
+});
 
 type PlacedResource = ResourceItem & { tileId?: string | null };
 
@@ -156,16 +167,8 @@ export function toEncyclopedia(item: Entry, parts: EncyclopediaParts): Encyclope
     // The author's name from the profile takes precedence over the article's free text.
     author: author?.name ?? item.author,
     summaryPoints: parts.summary_points,
-    authorProfile: author
-      ? {
-          name: author.name,
-          slug: author.slug,
-          photo: author.photo_url ?? undefined,
-          bio: author.bio,
-          positionality: author.positionality,
-          worksHtml: sanitizeRichHtml(author.works_html ?? ""),
-        }
-      : undefined,
+    authorProfile: author ? toEntryAuthor(author) : undefined,
+    coauthors: author ? (parts.coauthors ?? []).map(toEntryAuthor) : [],
     chapters: [...parts.chapters].sort(byPosition).map((chapter) => ({
       title: chapter.title,
       overview: chapter.overview ?? "",
@@ -204,7 +207,7 @@ export function toEncyclopedia(item: Entry, parts: EncyclopediaParts): Encyclope
 // Anon may read only the listed columns (DB-08) — nested tables included.
 const ENCYCLOPEDIA_COLUMNS = `${BASE_COLUMNS}, body_html, summary_points,
   seo_title, seo_description, og_image_url, seo_keywords, geo_summary, noindex,
-  articles_label, learn_more_label, hero_background, timeline_title, timeline_subtitle,
+  articles_label, learn_more_label, hero_background, timeline_title, timeline_subtitle, coauthor_ids,
   authors(${PUBLIC_AUTHOR_COLUMNS}),
   entry_chapters(position, title, overview, summary_points, body_html, illustration_url, illustration_credit, audio_url, tile_background, updated_at,
     visuals(${VISUAL_COLUMNS})),
@@ -226,13 +229,14 @@ export async function getEncyclopediaEntry(
 ): Promise<Encyclopedia | null> {
   const load = unstable_cache(
     async () => {
-      const result = await createPublicClient()
+      const client = createPublicClient();
+      const result = await client
         .from("entries")
         .select(`${ENCYCLOPEDIA_COLUMNS}, translation_of`)
         .eq("status", "published")
         .eq("kind", "entry")
         .eq("slug", slug);
-      return must(result, "encyclopedia") as unknown as (Row &
+      const rows = must(result, "encyclopedia") as unknown as (Row &
         SeoRow & {
           body_html: string;
           summary_points: string[];
@@ -243,6 +247,7 @@ export async function getEncyclopediaEntry(
           timeline_title: string | null;
           timeline_subtitle: string | null;
           authors: AuthorRow | null;
+          coauthor_ids: string[];
           entry_chapters: ChapterRow[];
           resources: ResourceRow[];
           learn_more_tiles: TileRow[];
@@ -251,8 +256,24 @@ export async function getEncyclopediaEntry(
           timeline_events: EventRow[];
           visuals: VisualRow[];
         })[];
+      const ids = [...new Set(rows.flatMap((row) => row.coauthor_ids))];
+      const profiles = ids.length
+        ? must(
+            await client.from("authors").select(`id, ${PUBLIC_AUTHOR_COLUMNS}`).in("id", ids),
+            "encyclopedia authors",
+          )
+        : [];
+      const byId = new Map(profiles.map((profile) => [profile.id, profile]));
+      // A deleted profile is not found any more and is left out.
+      return rows.map((row) => ({
+        ...row,
+        coauthors: row.coauthor_ids.flatMap((id) => {
+          const profile = byId.get(id);
+          return profile ? [profile] : [];
+        }),
+      }));
     },
-    ["encyclopedia", slug],
+    ["encyclopedia-coauthors", slug],
     { tags: entryPageTags(slug), revalidate: PUBLIC_REVALIDATE_SECONDS },
   );
   const rows = await load();
@@ -268,6 +289,7 @@ export async function getEncyclopediaEntry(
     {
       summary_points: row.summary_points,
       author: row.authors,
+      coauthors: row.coauthors,
       chapters: row.entry_chapters,
       resources: row.resources,
       tiles: row.learn_more_tiles,

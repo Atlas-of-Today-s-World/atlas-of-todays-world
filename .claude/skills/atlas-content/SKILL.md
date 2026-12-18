@@ -87,6 +87,10 @@ and for AI agents drafting text for them.
 
 - Cite every figure, quote and contested claim with a link a reader can open. In rich text, link
   the source in the sentence or add a numbered note.
+- A numbered note jumps to the full reference: `<sup><a href="#ch1-ref-2">2</a></sup>` in the text,
+  `<li id="ch1-ref-2">` in the chapter's list of references. The editor keeps both, it has no button for them.
+- An entry by several people has one author and up to 12 co-authors (profiles, Article tab). All bios
+  are shown at the end.
 - Prefer primary data sources for numbers (UN agencies, World Bank, national statistics offices,
   V-Dem, UNHCR) and reputable secondary sources (scholarly work, major news agencies) for
   interpretation. Use government statements for what the government says, not as fact.

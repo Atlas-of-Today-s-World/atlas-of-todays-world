@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { EncyclopediaArticle } from "@/features/topics/components/EncyclopediaArticle";
 import { getEncyclopediaEntries } from "@/features/entries/queries";
 import { getEncyclopediaEntry } from "@/features/entries/topic-queries";
+import type { EntryAuthor } from "@/features/entries/types";
 import { redirectOrNotFound } from "@/features/redirects/queries";
 import { countriesOf } from "@/features/geography/model";
 import { getAtlas } from "@/features/geography/queries";
@@ -28,6 +29,14 @@ export async function generateStaticParams() {
   const entries = await getEncyclopediaEntries();
   return entries.map((item) => ({ slug: item.slug }));
 }
+
+/** An author profile as structured data names it. */
+const authorInfo = (author: EntryAuthor) => ({
+  name: author.name,
+  slug: author.slug,
+  description: author.bio,
+  image: author.photo,
+});
 
 /** Default meta description: the summary, else the summary bullets, cut to what search engines show. */
 const seoDescription = (item: { summary: string; summaryPoints: string[] }) =>
@@ -121,15 +130,11 @@ export default async function EntryPage({ params }: PageProps<"/[locale]/entries
             modified: meta.modified,
             locale: item.locale,
             author: item.authorProfile
-              ? {
-                  name: item.authorProfile.name,
-                  slug: item.authorProfile.slug,
-                  description: item.authorProfile.bio,
-                  image: item.authorProfile.photo,
-                }
+              ? authorInfo(item.authorProfile)
               : item.author
                 ? { name: item.author, slug: item.authorSlug }
                 : null,
+            coauthors: item.coauthors.map(authorInfo),
             section: meta.section,
             keywords: item.seo.keywords,
             wordCount: words,

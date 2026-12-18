@@ -423,6 +423,7 @@
     "downloadAudio": "Download the audio version",
     "transcript": "The transcript is the full text of the chapter below.",
     "aboutAuthor": "About the author: {name}",
+    "byMore": "By {author} and {count} more",
     "photoOf": "Photo of {name}",
     "positionality": "Positionality statement",
     "selectedWorks": "Selected works",

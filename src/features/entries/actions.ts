@@ -26,7 +26,8 @@ import { PLACEMENT_COLUMNS, pingSearchEngines, refresh, refreshEntry } from "./r
  */
 export async function saveEntry(_prev: ActionState, formData: FormData): Promise<ActionState> {
   // Unticked checkboxes send nothing: the layers are read only when the form showed them.
-  const arrays = formData.has("map_layers_shown") ? ["countries", "map_layers"] : ["countries"];
+  const arrays = ["countries", "coauthor_ids"];
+  if (formData.has("map_layers_shown")) arrays.push("map_layers");
   const parsed = EntryInput.safeParse(formObject(formData, arrays));
   if (!parsed.success) return invalid(parsed.error);
   // Sanitizing can lengthen the HTML (rel on links): check what will be stored.
@@ -49,6 +50,8 @@ export async function saveEntry(_prev: ActionState, formData: FormData): Promise
     reading_minutes: fields.reading_minutes ?? null,
     body_html,
     author_id: fields.author_id ?? null,
+    // Nobody is listed twice; the lead author isn't a co-author as well.
+    coauthor_ids: [...new Set(fields.coauthor_ids)].filter((author) => author !== fields.author_id),
     hero_background: fields.hero_background ?? null,
   };
 

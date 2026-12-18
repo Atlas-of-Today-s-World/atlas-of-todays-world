@@ -493,6 +493,7 @@ const APP_RPCS = {
   entry_preview: ["anon"],
   entry_preview_parts: ["anon"],
   entry_preview_visuals: ["anon"],
+  entry_preview_coauthors: ["anon"],
   planned_entries: ["anon"],
   patron_stats: ["anon"],
   can_approve_entry: ["authenticated"],
