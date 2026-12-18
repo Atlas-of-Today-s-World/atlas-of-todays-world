@@ -122,6 +122,8 @@ export interface Encyclopedia extends Entry {
   authorProfile?: EntryAuthor;
   /** Further authors, shown after the lead author (only with `authorProfile`). */
   coauthors: EntryAuthor[];
+  /** Profiles set into the chapters' texts, by profile id (lib/text/author-marks). */
+  sectionAuthors: Record<string, EntryAuthor>;
   chapters: EntryChapter[];
   resources: ResourceItem[];
   /** The topic's own resource tiles, each with its content. */

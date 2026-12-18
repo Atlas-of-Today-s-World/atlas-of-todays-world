@@ -1,6 +1,7 @@
 import sanitizeHtml from "sanitize-html";
 // Relative import: the Webflow import scripts load this module with plain Node, without path aliases.
 import { isTrustedPhoto } from "../images";
+import { AUTHOR_MARK_ID } from "../text/author-marks";
 import { INLINE_STYLE_CLASSES } from "../text/inline-styles";
 
 /**
@@ -23,6 +24,14 @@ const ANCHOR_ID = /^[a-z][a-z0-9-]{0,62}$/;
 const anchor: sanitizeHtml.Transformer = (tagName, attribs) => {
   const { id, ...rest } = attribs;
   return { tagName, attribs: id && ANCHOR_ID.test(id) ? { ...rest, id } : rest };
+};
+
+/** A figure keeps `data-author` (a profile set into the text, lib/text/author-marks) only as an id. */
+const authorMark: sanitizeHtml.Transformer = (tagName, attribs) => {
+  const id = attribs["data-author"];
+  const kept: sanitizeHtml.Attributes = {};
+  if (id && AUTHOR_MARK_ID.test(id)) kept["data-author"] = id;
+  return { tagName, attribs: kept };
 };
 
 const OPTIONS: sanitizeHtml.IOptions = {
@@ -62,6 +71,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     h3: ["id"],
     h4: ["id"],
     li: ["id"],
+    figure: ["data-author"],
   },
   allowedSchemes: ["https", "mailto"],
   allowedSchemesByTag: { img: ["https"] },
@@ -74,6 +84,7 @@ const OPTIONS: sanitizeHtml.IOptions = {
     h3: anchor,
     h4: anchor,
     li: anchor,
+    figure: authorMark,
   },
   // Pictures only from our own photos and the photo origins the site already
   // trusts (lib/images): one from anywhere else would be a tracking pixel in every

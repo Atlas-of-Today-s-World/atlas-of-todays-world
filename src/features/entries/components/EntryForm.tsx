@@ -289,7 +289,7 @@ export function EntryForm({
           <FormField
             id="coauthor_ids"
             label="Co-authors (profiles)"
-            hint="Their bios follow the author's at the end, in this order. Needs an author above."
+            hint="Their bios follow the author's at the end, in this order; one set at a section (Chapters tab) is shown only there. Needs an author above."
             errors={errors.coauthor_ids}
           >
             <OrderedPicker

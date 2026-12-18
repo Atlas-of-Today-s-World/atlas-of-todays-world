@@ -15,12 +15,15 @@ import { FaqList } from "@/components/portrait/sections";
 import { Timeline } from "@/components/portrait/Timeline";
 import { VisualsCarousel } from "@/components/visuals/VisualsCarousel";
 import type { Atlas } from "@/features/geography/types";
+import { localePath } from "@/lib/i18n/config";
 import { format } from "@/lib/i18n/messages";
 import { getRequestLocale, getT } from "@/lib/i18n/request";
 import { formatLongDate } from "@/lib/format";
+import { splitAuthorMarks } from "@/lib/text/author-marks";
 import { splitReferences } from "@/lib/text/references";
 import { cssBackgroundImage, safeUrl } from "@/lib/security/urls";
 import { PHOTO_WIDTH } from "@/lib/images";
+import { authorsAtEnd } from "@/features/entries/section-authors";
 import type {
   Encyclopedia,
   EntryAuthor,
@@ -28,6 +31,7 @@ import type {
   LearnMoreTile,
 } from "@/features/entries/types";
 import { PlaceLinks } from "./ArticleFrame";
+import { AuthorCard, AuthorPhoto } from "./AuthorCard";
 import { DossierExplorer } from "./DossierExplorer";
 import { FullReading } from "./FullReading";
 import { OpenOnHash } from "./OpenOnHash";
@@ -35,7 +39,7 @@ import { ReadingProgress } from "./ReadingProgress";
 import { categoryLabel } from "@/lib/content-types";
 import { routes } from "@/config/routes";
 
-/** `#about-the-author` is the lead author; co-authors follow as `-2`, `-3`… */
+/** `#about-the-author` is the first bio at the end; further ones follow as `-2`, `-3`… */
 const AUTHOR_ID = "about-the-author";
 const authorId = (index: number) => (index ? `${AUTHOR_ID}-${index + 1}` : AUTHOR_ID);
 /** Author photos shown side by side in the header. */
@@ -43,6 +47,9 @@ const MAX_FACES = 3;
 /** Panel ids double as URL hashes: `#topic-2`, `#learn-videos`. */
 const topicId = (index: number) => `topic-${index + 1}`;
 const tileId = (tile: LearnMoreTile) => `learn-${tile.slug}`;
+
+/** Profiles set into the chapters' texts, by profile id. */
+type SectionAuthors = Encyclopedia["sectionAuthors"];
 
 /** Collapsible `<summary>` bar (44 px target); the arrow rotates with the state. */
 const SUMMARY =
@@ -70,6 +77,7 @@ export async function EncyclopediaArticle({
 }) {
   const messages = await getT();
   const region = item.region ? atlas.regionBySlug.get(item.region) : undefined;
+  const bios = authorsAtEnd(item);
   return (
     <>
       {/* The corner window shows the whole globe turned to the region: no zoom. */}
@@ -146,7 +154,12 @@ export async function EncyclopediaArticle({
             topicPanels={Object.fromEntries(
               item.chapters.map((chapter, index) => [
                 topicId(index),
-                <TopicPanel key={topicId(index)} chapter={chapter} index={index} />,
+                <TopicPanel
+                  key={topicId(index)}
+                  chapter={chapter}
+                  index={index}
+                  authors={item.sectionAuthors}
+                />,
               ]),
             )}
             tilePanels={Object.fromEntries(
@@ -161,9 +174,9 @@ export async function EncyclopediaArticle({
               <FaqList items={item.faq} />
             </div>
           ) : null}
-          {item.authorProfile ? (
+          {bios.length ? (
             <div className="mt-10 grid gap-5">
-              {[item.authorProfile, ...item.coauthors].map((author, index) => (
+              {bios.map((author, index) => (
                 <AuthorBio key={author.slug ?? index} author={author} id={authorId(index)} />
               ))}
             </div>
@@ -179,12 +192,17 @@ export async function EncyclopediaArticle({
 
 /**
  * On the photo, under the title: places and reading time, the key points at
- * the left, the author (click scrolls to the bio) and dates at the right.
+ * the left, the author (click scrolls to the bio, or opens the profile page
+ * when the bio isn't at the end) and dates at the right.
  */
 async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }) {
   const t = (await getT()).article;
   const locale = getRequestLocale();
   const author = item.authorProfile;
+  // A preview knows no profile address: without the bio at the end the byline is plain text.
+  const profileHref = author?.slug && localePath(locale, routes.author(author.slug));
+  const atEnd = author && authorsAtEnd(item).includes(author);
+  const authorHref = atEnd ? `#${AUTHOR_ID}` : profileHref;
   const faces = [...(author ? [author] : []), ...item.coauthors].flatMap(({ name, photo }) => {
     const image = cssBackgroundImage(photo, PHOTO_WIDTH.avatar);
     return image ? [{ name, image }] : [];
@@ -212,7 +230,7 @@ async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }
         <div className="flex flex-col items-start gap-2 md:col-start-2">
           {author ? (
             <a
-              href={`#${AUTHOR_ID}`}
+              href={authorHref}
               className="-ml-1 flex min-h-(--touch-min) items-center gap-3 rounded-full pr-3 pl-1 transition hover:bg-white/10"
             >
               {faces.length ? (
@@ -309,7 +327,15 @@ async function EntryAudio({ src, title }: { src?: string; title: string }) {
  * Open chapter below the cards: number badge, title, summary, audio and the
  * full text (the card above already shows the photo).
  */
-async function TopicPanel({ chapter, index }: { chapter: Chapter; index: number }) {
+async function TopicPanel({
+  chapter,
+  index,
+  authors,
+}: {
+  chapter: Chapter;
+  index: number;
+  authors: SectionAuthors;
+}) {
   const t = (await getT()).article;
   const id = topicId(index);
   return (
@@ -351,12 +377,12 @@ async function TopicPanel({ chapter, index }: { chapter: Chapter; index: number 
             </>
           }
         >
-          <ChapterText chapter={chapter} id={id} />
+          <ChapterText chapter={chapter} id={id} authors={authors} />
         </FullReading>
       ) : (
         <>
           <EntryAudio src={chapter.audio} title={chapter.title} />
-          <ChapterText chapter={chapter} id={id} />
+          <ChapterText chapter={chapter} id={id} authors={authors} />
         </>
       )}
     </section>
@@ -393,15 +419,34 @@ function Overview({ text, points }: { text: string; points: string[] }) {
 }
 
 /**
- * A chapter's whole text, its closing "References" folded away (a numbered
- * citation in the text opens them, see FullReading), and its maps & charts.
+ * A chapter's whole text with the short profiles of its sections' authors, its
+ * closing "References" folded away (a numbered citation in the text opens them,
+ * see FullReading), and its maps & charts.
  */
-async function ChapterText({ chapter, id }: { chapter: Chapter; id: string }) {
+async function ChapterText({
+  chapter,
+  id,
+  authors,
+}: {
+  chapter: Chapter;
+  id: string;
+  authors: SectionAuthors;
+}) {
   const t = (await getT()).article;
   const { body, references } = splitReferences(chapter.html);
   return (
     <>
-      {body ? <SafeHtml className="prose-atlas mt-6" html={body} /> : null}
+      {body ? (
+        <div className="mt-6">
+          {splitAuthorMarks(body).map((piece, index) => {
+            if ("html" in piece) {
+              return <SafeHtml key={index} className="prose-atlas" html={piece.html} />;
+            }
+            const author = authors[piece.authorId];
+            return author ? <AuthorCard key={index} author={author} /> : null;
+          })}
+        </div>
+      ) : null}
       {references ? (
         <details className="group mt-8 border-y border-[var(--color-line)] py-2">
           <summary className={SUMMARY}>
@@ -485,7 +530,6 @@ function TilePanel({ tile }: { tile: LearnMoreTile }) {
 async function AuthorBio({ author, id }: { author: EntryAuthor; id: string }) {
   const messages = await getT();
   const t = messages.article;
-  const photo = cssBackgroundImage(author.photo, PHOTO_WIDTH.avatar);
   return (
     <details
       id={id}
@@ -497,14 +541,7 @@ async function AuthorBio({ author, id }: { author: EntryAuthor; id: string }) {
         <ChevronDown aria-hidden className={CHEVRON} />
       </summary>
       <div className="mt-3 flex gap-4">
-        {photo ? (
-          <span
-            role="img"
-            aria-label={format(t.photoOf, { name: author.name })}
-            className="size-20 shrink-0 rounded-full bg-cover bg-center"
-            style={{ backgroundImage: photo }}
-          />
-        ) : null}
+        <AuthorPhoto author={author} className="size-20" />
         <p className="text-[13.5px] leading-relaxed whitespace-pre-line text-[var(--color-ink-soft)]">
           {author.bio}
         </p>

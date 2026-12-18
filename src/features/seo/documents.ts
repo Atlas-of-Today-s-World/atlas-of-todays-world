@@ -1,3 +1,4 @@
+import { authorsAtEnd } from "@/features/entries/section-authors";
 import type { Encyclopedia, Entry } from "@/features/entries/types";
 import type { Atlas } from "@/features/geography/types";
 import { localePath } from "@/lib/i18n/config";
@@ -8,6 +9,7 @@ import { htmlToMarkdown } from "@/lib/seo/markdown";
 import { categoryLabel, type ArticleKind } from "@/lib/content-types";
 import type { LlmsDocument } from "@/lib/seo/llms";
 import { routes } from "@/config/routes";
+import { shortBio, splitAuthorMarks } from "@/lib/text/author-marks";
 
 /**
  * Articles as Markdown documents (answer-first: summary, key facts, then the
@@ -45,6 +47,19 @@ function facts(item: Entry, atlas: Atlas, messages: Messages, publisher: string)
 
 const isEncyclopedia = (item: Entry): item is Encyclopedia => "chapters" in item;
 
+/** A chapter's text; an author's profile set into it is one line with the name and short bio. */
+const chapterMarkdown = (html: string, item: Encyclopedia, t: Messages["article"]) =>
+  splitAuthorMarks(html)
+    .map((piece) => {
+      if ("html" in piece) return htmlToMarkdown(piece.html);
+      const author = item.sectionAuthors[piece.authorId];
+      return author
+        ? `**${t.aboutAuthor.replace("{name}", author.name)}.** ${shortBio(author.bio)}`.trim()
+        : "";
+    })
+    .filter(Boolean)
+    .join("\n\n");
+
 /** Body of an article in Markdown (without the title). */
 function body(item: Entry, t: Messages["article"]): string {
   const parts: string[] = [];
@@ -64,7 +79,7 @@ function body(item: Entry, t: Messages["article"]): string {
           `## ${t.topic.replace("{number}", String(index + 1))}: ${chapter.title}`,
           chapter.overview.trim(),
           chapter.summaryPoints.map((point) => `- ${point}`).join("\n"),
-          htmlToMarkdown(chapter.html),
+          chapterMarkdown(chapter.html, item, t),
         ]
           .filter(Boolean)
           .join("\n\n"),
@@ -84,7 +99,7 @@ function body(item: Entry, t: Messages["article"]): string {
           )
           .join("\n")}`,
       );
-    for (const author of item.authorProfile ? [item.authorProfile, ...item.coauthors] : []) {
+    for (const author of authorsAtEnd(item)) {
       if (author.bio)
         parts.push(`## ${t.aboutAuthor.replace("{name}", author.name)}\n\n${author.bio}`);
       if (author.worksHtml)

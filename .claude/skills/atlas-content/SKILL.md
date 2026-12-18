@@ -91,7 +91,8 @@ and for AI agents drafting text for them.
   `<li id="ch1-ref-2">` in the chapter's list of references. The editor keeps both, it has no button for them.
   End the chapter with a heading "References" and the list: the page folds it away, a citation opens it.
 - An entry by several people has one author and up to 12 co-authors (profiles, Article tab). All bios
-  are shown at the end.
+  are shown at the end. When several people wrote one chapter, set each short profile at its section
+  (Chapters tab: cursor in the section's heading → "Author profile"); it is then not repeated at the end.
 - Prefer primary data sources for numbers (UN agencies, World Bank, national statistics offices,
   V-Dem, UNHCR) and reputable secondary sources (scholarly work, major news agencies) for
   interpretation. Use government statements for what the government says, not as fact.

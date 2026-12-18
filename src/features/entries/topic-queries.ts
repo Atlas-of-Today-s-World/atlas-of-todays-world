@@ -7,6 +7,7 @@ import type { ResourceItem } from "@/lib/content-types";
 import { must } from "@/lib/db/result";
 import { sanitizeRichHtml } from "@/lib/security/sanitize";
 import { createPublicClient } from "@/lib/supabase/public";
+import { authorMarkIds } from "@/lib/text/author-marks";
 import { toTileIcon } from "./constants";
 import { EVENT_COLUMNS, toTimeline, type EventRow } from "@/features/timelines/rows";
 import { toVisualItems, VISUAL_COLUMNS, type VisualRow } from "@/features/visuals/rows";
@@ -27,6 +28,20 @@ export interface AuthorRow {
   positionality: string;
   /** Missing in a preview from before the column (20261022001200). */
   works_html?: string;
+}
+
+type ProfileRow = AuthorRow & { id: string };
+
+/** Author profiles by id, in no particular order; a deleted one is left out. */
+export async function authorProfiles(
+  client: ReturnType<typeof createPublicClient>,
+  ids: string[],
+): Promise<ProfileRow[]> {
+  if (!ids.length) return [];
+  return must(
+    await client.from("authors").select(`id, ${PUBLIC_AUTHOR_COLUMNS}`).in("id", ids),
+    "encyclopedia authors",
+  );
 }
 
 export interface ChapterRow {
@@ -92,6 +107,8 @@ interface EncyclopediaParts {
   author: AuthorRow | null;
   /** Further authors, in the order they are shown. */
   coauthors?: AuthorRow[];
+  /** Profiles set into the chapters' texts. */
+  sectionAuthors?: ProfileRow[];
   chapters: ChapterRow[];
   resources: ResourceRow[];
   tiles?: TileRow[];
@@ -169,6 +186,9 @@ export function toEncyclopedia(item: Entry, parts: EncyclopediaParts): Encyclope
     summaryPoints: parts.summary_points,
     authorProfile: author ? toEntryAuthor(author) : undefined,
     coauthors: author ? (parts.coauthors ?? []).map(toEntryAuthor) : [],
+    sectionAuthors: Object.fromEntries(
+      (parts.sectionAuthors ?? []).map((profile) => [profile.id, toEntryAuthor(profile)]),
+    ),
     chapters: [...parts.chapters].sort(byPosition).map((chapter) => ({
       title: chapter.title,
       overview: chapter.overview ?? "",
@@ -256,24 +276,26 @@ export async function getEncyclopediaEntry(
           timeline_events: EventRow[];
           visuals: VisualRow[];
         })[];
-      const ids = [...new Set(rows.flatMap((row) => row.coauthor_ids))];
-      const profiles = ids.length
-        ? must(
-            await client.from("authors").select(`id, ${PUBLIC_AUTHOR_COLUMNS}`).in("id", ids),
-            "encyclopedia authors",
-          )
-        : [];
+      const placed = rows.map((row) =>
+        authorMarkIds(row.entry_chapters.map((chapter) => chapter.body_html)),
+      );
+      const profiles = await authorProfiles(client, [
+        ...new Set([...rows.flatMap((row) => row.coauthor_ids), ...placed.flat()]),
+      ]);
       const byId = new Map(profiles.map((profile) => [profile.id, profile]));
-      // A deleted profile is not found any more and is left out.
-      return rows.map((row) => ({
-        ...row,
-        coauthors: row.coauthor_ids.flatMap((id) => {
+      const found = (ids: string[]) =>
+        ids.flatMap((id) => {
           const profile = byId.get(id);
           return profile ? [profile] : [];
-        }),
+        });
+      // A deleted profile is not found any more and is left out.
+      return rows.map((row, index) => ({
+        ...row,
+        coauthors: found(row.coauthor_ids),
+        sectionAuthors: found(placed[index] ?? []),
       }));
     },
-    ["encyclopedia-coauthors", slug],
+    ["encyclopedia-section-authors", slug],
     { tags: entryPageTags(slug), revalidate: PUBLIC_REVALIDATE_SECONDS },
   );
   const rows = await load();
@@ -290,6 +312,7 @@ export async function getEncyclopediaEntry(
       summary_points: row.summary_points,
       author: row.authors,
       coauthors: row.coauthors,
+      sectionAuthors: row.sectionAuthors,
       chapters: row.entry_chapters,
       resources: row.resources,
       tiles: row.learn_more_tiles,
