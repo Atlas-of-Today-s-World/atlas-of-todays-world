@@ -7,6 +7,7 @@ import {
   type CountryGroups,
   type CountryOption,
 } from "@/components/admin/CountryPicker";
+import { OrderedPicker } from "@/components/admin/OrderedPicker";
 import { RegionSelect, type PlaceOption } from "@/components/admin/RegionSelect";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,13 @@ import { UploadField } from "@/components/admin/UploadField";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { useDraftBackup } from "./useDraftBackup";
 import { ActionForm, useServerAction } from "@/components/ui/action-form";
-import { MAP_LAYER_LABEL, MAP_LAYERS, PLANNED_STAGE_LABEL, PLANNED_STAGES } from "../constants";
+import {
+  COAUTHORS_MAX,
+  MAP_LAYER_LABEL,
+  MAP_LAYERS,
+  PLANNED_STAGE_LABEL,
+  PLANNED_STAGES,
+} from "../constants";
 import { routes } from "@/config/routes";
 
 /**
@@ -278,6 +285,21 @@ export function EntryForm({
                 </option>
               ))}
             </Select>
+          </FormField>
+          <FormField
+            id="coauthor_ids"
+            label="Co-authors (profiles)"
+            hint="Their bios follow the author's at the end, in this order. Needs an author above."
+            errors={errors.coauthor_ids}
+          >
+            <OrderedPicker
+              id="coauthor_ids"
+              name="coauthor_ids"
+              options={authors.map((author) => ({ value: author.id, label: author.name }))}
+              defaultSelected={values?.coauthor_ids ?? []}
+              max={COAUTHORS_MAX}
+              itemLabel="co-author"
+            />
           </FormField>
         </>
       ) : null}

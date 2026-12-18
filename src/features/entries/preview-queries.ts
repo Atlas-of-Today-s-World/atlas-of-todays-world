@@ -25,10 +25,11 @@ export async function getPreview(token: string): Promise<Preview | null> {
   if (!/^[0-9a-f]{64}$/.test(token)) return null;
   // No cache: the link may be revoked or expired and draft text keeps changing.
   const client = createPublicClient();
-  const [base, extra, visuals] = await Promise.all([
+  const [base, extra, visuals, coauthors] = await Promise.all([
     client.rpc("entry_preview", { p_token: token }).maybeSingle(),
     client.rpc("entry_preview_parts", { p_token: token }).maybeSingle(),
     client.rpc("entry_preview_visuals", { p_token: token }),
+    client.rpc("entry_preview_coauthors", { p_token: token }),
   ]);
   const baseRow = must(base, "preview");
   const parts = must(extra, "preview");
@@ -50,6 +51,7 @@ export async function getPreview(token: string): Promise<Preview | null> {
   // Maps & charts (migration 20261016000300). A database without the function yet
   // still shows the rest of the preview, just without the carousel.
   if (visuals.error) console.error("[preview] visuals:", visuals.error.message);
+  if (coauthors.error) console.error("[preview] co-authors:", coauthors.error.message);
   const rows = (visuals.data ?? []) as (VisualRow & { chapter_position: number | null })[];
   const chapters = (parts.chapters as unknown as ChapterRow[]).map((chapter) => ({
     ...chapter,
@@ -61,6 +63,7 @@ export async function getPreview(token: string): Promise<Preview | null> {
     item: toEncyclopedia(item, {
       summary_points: parts.summary_points,
       author: parts.author as AuthorRow | null,
+      coauthors: coauthors.data ?? [],
       chapters,
       resources: parts.resources as unknown as ResourceRow[],
       tiles: parts.tiles as unknown as TileRow[],

@@ -500,6 +500,27 @@ body {
   text-underline-offset: 2px;
 }
 
+/* The number of a citation: small, without moving the line; its link jumps to the source below. */
+.prose-atlas sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.prose-atlas sup a[href^="#"] {
+  padding: 0.25em 0.2em;
+  text-decoration: none;
+}
+
+/* The source a citation jumped to: clear of the sticky header, and marked. */
+.prose-atlas li[id] {
+  scroll-margin-top: 8rem;
+}
+
+.prose-atlas li[id]:target {
+  background: var(--color-surface-muted);
+  box-shadow: 0 0 0 0.375rem var(--color-surface-muted);
+}
+
 /* A footnote whose source has no link: its text is the title, shown on hover. */
 .prose-atlas sup a:not([href]) {
   color: var(--color-ink-muted);

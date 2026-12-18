@@ -15,6 +15,7 @@ import {
 import { COLLECTIONS } from "@/features/portraits/schema";
 import {
   CHAPTER_OVERVIEW_MAX,
+  COAUTHORS_MAX,
   GEO_SUMMARY_MAX,
   MAP_LAYERS,
   MAX_LINKS,
@@ -81,6 +82,10 @@ export const EntryInput = z.object({
   // Encyclopedia entries only (P9); left empty for news.
   summary_points: summaryPoints.default([]),
   author_id: z.preprocess(blankToUndefined, uuid.optional()),
+  coauthor_ids: z
+    .array(uuid)
+    .max(COAUTHORS_MAX, `At most ${COAUTHORS_MAX} co-authors.`)
+    .default([]),
   // Topics only (the form marks it with `map_layers_shown`): globe layers it is counted on.
   map_layers: z.array(z.enum(MAP_LAYERS)).optional(),
   // Topics only: header colour without a photo.

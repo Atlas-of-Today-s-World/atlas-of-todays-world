@@ -1588,6 +1588,39 @@ test("entry: preview via link also returns chapters, author and resources", asyn
   );
 });
 
+test("entry: co-authors in order, readable by anyone once published and by a preview link before", async () => {
+  const entry = await newEntry(id.pubA, "several-authors");
+  const [b, a] = (
+    await q("insert into authors (name) values ('Second B'), ('Third A') returning id")
+  ).map((row) => row.id);
+  const gone = "00000000-0000-4000-8000-00000000dead";
+  await as(id.pubA, () =>
+    q("update entries set coauthor_ids = $2 where id = $1", [entry, [b, gone, a]]),
+  );
+  const { token } = await as(id.pubA, () =>
+    one("select create_preview_link($1, 24) as token", [entry]),
+  );
+  const names = (value) =>
+    as(null, async () =>
+      (await q("select * from entry_preview_coauthors($1)", [value])).map((row) => row.name),
+    );
+  // In the entry's order; a deleted profile is left out.
+  assert.deepEqual(await names(token), ["Second B", "Third A"]);
+  assert.deepEqual(await names("0".repeat(64)), []);
+  assert.deepEqual(await names("x"), []);
+  // The column itself: hidden with the draft, public with the published entry.
+  const read = () => as(null, () => one("select coauthor_ids from entries where id = $1", [entry]));
+  assert.equal(await read(), undefined);
+  await q("update entries set status = 'published' where id = $1", [entry]);
+  assert.deepEqual((await read()).coauthor_ids, [b, gone, a]);
+  await refused(
+    q("update entries set coauthor_ids = array_fill($2::uuid, array[13]) where id = $1", [
+      entry,
+      a,
+    ]),
+  );
+});
+
 test("translations: everyone reads them, only the unit's section writes", async () => {
   // blurb: not in the migration with Czech country names, the test creates it.
   const row = ["country", "BRA", "blurb", "cs", "Brazílie"];

@@ -34,7 +34,11 @@ import { ReadingProgress } from "./ReadingProgress";
 import { categoryLabel } from "@/lib/content-types";
 import { routes } from "@/config/routes";
 
+/** `#about-the-author` is the lead author; co-authors follow as `-2`, `-3`… */
 const AUTHOR_ID = "about-the-author";
+const authorId = (index: number) => (index ? `${AUTHOR_ID}-${index + 1}` : AUTHOR_ID);
+/** Author photos shown side by side in the header. */
+const MAX_FACES = 3;
 /** Panel ids double as URL hashes: `#topic-2`, `#learn-videos`. */
 const topicId = (index: number) => `topic-${index + 1}`;
 const tileId = (tile: LearnMoreTile) => `learn-${tile.slug}`;
@@ -156,7 +160,13 @@ export async function EncyclopediaArticle({
               <FaqList items={item.faq} />
             </div>
           ) : null}
-          {item.authorProfile ? <AuthorBio author={item.authorProfile} /> : null}
+          {item.authorProfile ? (
+            <div className="mt-10 grid gap-5">
+              {[item.authorProfile, ...item.coauthors].map((author, index) => (
+                <AuthorBio key={author.slug ?? index} author={author} id={authorId(index)} />
+              ))}
+            </div>
+          ) : null}
 
           <ArticleEnd href={routes.entries} label={messages.article.allTopics} share={item.title} />
         </div>
@@ -174,7 +184,10 @@ async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }
   const t = (await getT()).article;
   const locale = getRequestLocale();
   const author = item.authorProfile;
-  const photo = cssBackgroundImage(author?.photo, PHOTO_WIDTH.avatar);
+  const faces = [...(author ? [author] : []), ...item.coauthors].flatMap(({ name, photo }) => {
+    const image = cssBackgroundImage(photo, PHOTO_WIDTH.avatar);
+    return image ? [{ name, image }] : [];
+  });
   return (
     <>
       <p className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-white/75">
@@ -201,16 +214,26 @@ async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }
               href={`#${AUTHOR_ID}`}
               className="-ml-1 flex min-h-(--touch-min) items-center gap-3 rounded-full pr-3 pl-1 transition hover:bg-white/10"
             >
-              {photo ? (
-                <span
-                  role="img"
-                  aria-label={format(t.photoOf, { name: author.name })}
-                  className="size-10 shrink-0 rounded-full bg-cover bg-center"
-                  style={{ backgroundImage: photo }}
-                />
+              {faces.length ? (
+                <span className="flex shrink-0 -space-x-4">
+                  {faces.slice(0, MAX_FACES).map(({ name, image }) => (
+                    <span
+                      key={name}
+                      role="img"
+                      aria-label={format(t.photoOf, { name })}
+                      className="size-10 rounded-full bg-cover bg-center"
+                      style={{ backgroundImage: image }}
+                    />
+                  ))}
+                </span>
               ) : null}
               <span className="text-[13px] font-medium text-white">
-                {format(t.by, { author: author.name })}
+                {item.coauthors.length
+                  ? format(t.byMore, {
+                      author: author.name,
+                      count: String(item.coauthors.length),
+                    })
+                  : format(t.by, { author: author.name })}
               </span>
             </a>
           ) : item.author ? (
@@ -444,15 +467,15 @@ function TilePanel({ tile }: { tile: LearnMoreTile }) {
 }
 
 /** Author bio with positionality statement and works (collapsible, target of the header link). */
-async function AuthorBio({ author }: { author: EntryAuthor }) {
+async function AuthorBio({ author, id }: { author: EntryAuthor; id: string }) {
   const messages = await getT();
   const t = messages.article;
   const photo = cssBackgroundImage(author.photo, PHOTO_WIDTH.avatar);
   return (
     <details
-      id={AUTHOR_ID}
+      id={id}
       data-hash
-      className="group mt-10 scroll-mt-4 border-t border-[var(--color-line)] pt-5"
+      className="group scroll-mt-4 border-t border-[var(--color-line)] pt-5"
     >
       <summary className={SUMMARY}>
         {format(t.aboutAuthor, { name: author.name })}

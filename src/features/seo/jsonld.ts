@@ -459,6 +459,8 @@ export function articleNode(input: {
   modified?: string;
   locale: Locale;
   author?: AuthorInfo | null;
+  /** Further authors with their own profiles. */
+  coauthors?: AuthorInfo[];
   section?: string;
   keywords?: string[];
   wordCount?: number;
@@ -480,7 +482,9 @@ export function articleNode(input: {
     dateModified: input.modified ?? input.published,
     inLanguage: input.locale,
     isAccessibleForFree: true,
-    author: authorRef(input.author),
+    author: input.coauthors?.length
+      ? [input.author, ...input.coauthors].map(authorRef)
+      : authorRef(input.author),
     publisher: ref(ids.organization),
     mainEntityOfPage: ref(ids.page(input.url)),
     url: input.url,
