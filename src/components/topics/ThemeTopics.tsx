@@ -24,7 +24,7 @@ const HEADING_ID = "theme-topics";
  * with its title and no link, under "In preparation" or "Seeking authors" as
  * the admin chose. With no topic at all there
  * is nothing to sort, so under the heading only the invitation to write or
- * support the first. The section is a named landmark ("Subtopics").
+ * support the first. The section is a named landmark ("Entries").
  */
 export async function ThemeTopics({
   items,

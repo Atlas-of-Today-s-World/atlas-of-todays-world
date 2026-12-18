@@ -20,7 +20,7 @@ export const SECTION_LABEL: Record<SectionKey, string> = {
 
 /** One-line explanation of a section, shown as a tooltip in the matrix. */
 export const SECTION_DESCRIPTION: Record<SectionKey, string> = {
-  news: "Entries (encyclopedia articles with subtopics) and the editorial pages listed under them.",
+  news: "Entries (encyclopedia articles with chapters) and the editorial pages listed under them.",
   approvals: "Reviewing and approving submitted entries.",
   regions: "Region and country pages and their data.",
   specials: "Global issue pages.",

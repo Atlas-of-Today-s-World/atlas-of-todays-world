@@ -40,7 +40,7 @@ const blank = (): Event => ({
  * events — date, title, rich text and the sources it rests on — added,
  * removed and reordered with buttons (keyboard too). Saved whole in one
  * transaction (saveTimeline). Fields are named the same in every event and
- * read in page order, like the subtopics editor; a key per event keeps the
+ * read in page order, like the chapters editor; a key per event keeps the
  * unsaved text when moving it. Events start folded (a portrait has ~20), each
  * opens with its toggle — folded fields are still sent.
  */

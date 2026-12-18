@@ -101,7 +101,7 @@ test("dossier page: chapter and learn-more tiles open their panels", async ({ pa
   await expect(page.getByText("Migrant smuggling is the paid facilitation")).toBeVisible();
 
   // Full-width page: the row of chapter cards, the open chapter right below it.
-  const topics = page.getByRole("region", { name: "Subtopics", exact: true });
+  const topics = page.getByRole("region", { name: "Chapters", exact: true });
   await expect(topics.getByRole("list").getByRole("button")).toHaveCount(2);
   // The first chapter is open by default.
   await expect(page.getByRole("heading", { level: 2, name: "Brief overview" })).toBeVisible();
@@ -140,7 +140,7 @@ test("Entries: from the list to a dossier and back to the Atlas", async ({ page,
   expect(href).toMatch(/^\/entries\/[a-z0-9-]+$/);
   await first.click();
   await expect(page).toHaveURL((url) => url.pathname === href);
-  await expect(page.getByRole("region", { name: "Subtopics", exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Chapters", exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Back to Atlas", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -196,9 +196,9 @@ test("a later link to a topic opens it, even after a tile was chosen", async ({ 
   await expect(page.getByText("Notes from the Libyan coast.")).toBeHidden();
 });
 
-test("Previous / Next keep the keyboard focus in the new subtopic", async ({ page }) => {
+test("Previous / Next keep the keyboard focus in the new chapter", async ({ page }) => {
   await page.goto(`/entries/${slug}`);
-  const next = page.getByRole("button", { name: "Next subtopic: Smuggling routes" });
+  const next = page.getByRole("button", { name: "Next chapter: Smuggling routes" });
   await next.focus();
   await page.keyboard.press("Enter");
   const panel = page.locator("#topic-2");
@@ -206,7 +206,7 @@ test("Previous / Next keep the keyboard focus in the new subtopic", async ({ pag
   await expect(page).toHaveURL(/#topic-2$/);
   await expect(page.locator("#topic-1")).toBeHidden();
 
-  await panel.getByRole("button", { name: "Previous subtopic: Brief overview" }).focus();
+  await panel.getByRole("button", { name: "Previous chapter: Brief overview" }).focus();
   await page.keyboard.press("Enter");
   await expect(
     page.locator("#topic-1").getByRole("heading", { level: 2, name: "Brief overview" }),

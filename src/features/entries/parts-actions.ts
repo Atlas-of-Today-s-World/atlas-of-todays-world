@@ -33,7 +33,7 @@ import { MAX_CHAPTERS } from "./constants";
 import { refreshEntry } from "./revalidate";
 
 /**
- * The parts of a dossier below the article form: subtopics, FAQ, "Learn more",
+ * The parts of a dossier below the article form: chapters, FAQ, "Learn more",
  * SEO & GEO and the topic's tiles.
  */
 
@@ -59,7 +59,7 @@ export async function saveChapters(_prev: ActionState, formData: FormData): Prom
   ];
   const parsed = z
     .array(ChapterInput)
-    .max(MAX_CHAPTERS, `At most ${MAX_CHAPTERS} subtopics.`)
+    .max(MAX_CHAPTERS, `At most ${MAX_CHAPTERS} chapters.`)
     .safeParse(
       titles.map((title, index) => ({
         title,
@@ -73,7 +73,7 @@ export async function saveChapters(_prev: ActionState, formData: FormData): Prom
         id: ids[index],
       })),
     );
-  if (!parsed.success) return listItemError(parsed.error, "Subtopic", CHAPTER_FIELD_LABEL);
+  if (!parsed.success) return listItemError(parsed.error, "Chapter", CHAPTER_FIELD_LABEL);
   const chapters = parsed.data.map((chapter) => ({
     ...chapter,
     body_html: sanitizeRichHtml(chapter.body_html),
@@ -83,7 +83,7 @@ export async function saveChapters(_prev: ActionState, formData: FormData): Prom
   if (tooLong >= 0) {
     return {
       ok: false,
-      error: `Subtopic ${tooLong + 1}, ${CHAPTER_FIELD_LABEL.body_html}: ${CHAPTER_TOO_LONG}`,
+      error: `Chapter ${tooLong + 1}, ${CHAPTER_FIELD_LABEL.body_html}: ${CHAPTER_TOO_LONG}`,
     };
   }
 
@@ -96,7 +96,7 @@ export async function saveChapters(_prev: ActionState, formData: FormData): Prom
   });
   if (error) return failed(error);
   await refreshEntry(session.supabase, entryId, true);
-  return { ok: true, message: "Subtopics saved." };
+  return { ok: true, message: "Chapters saved." };
 }
 
 /** Dossier FAQ — shown on the page and as FAQPage structured data. */

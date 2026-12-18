@@ -54,7 +54,7 @@ export default async function EntriesPage({
       <PageHeader
         icon={navIcon(adminRoutes.content.list)}
         title="Entries"
-        lead="Entries (encyclopedia articles with subtopics) — drafts, pending approval and published. Publishing always goes through Approvals."
+        lead="Entries (encyclopedia articles with chapters) — drafts, pending approval and published. Publishing always goes through Approvals."
         actions={
           can(access.permissions, "news", "c") ? (
             <Link href={adminRoutes.newTopic} className={buttonVariants({ size: "sm" })}>
@@ -139,7 +139,7 @@ export default async function EntriesPage({
                       deleteAction(
                         deleteEntry.bind(null, row.id),
                         `${row.kind === "entry" ? "the entry" : "the news item"} ${row.title}`,
-                        "It is deleted with its subtopics, sources and history. This cannot be undone.",
+                        "It is deleted with its chapters, sources and history. This cannot be undone.",
                       ),
                     ]
                   : []),

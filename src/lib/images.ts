@@ -40,7 +40,7 @@ export const PHOTO_WIDTH = {
   avatar: 256,
   /** Small tiles: home "Latest entries", resource thumbnails. */
   thumb: 384,
-  /** Subtopic and topic tiles. */
+  /** Chapter and topic tiles. */
   tile: 640,
   /** Topic cards on /entries, region and country heroes in the side panel. */
   card: 828,

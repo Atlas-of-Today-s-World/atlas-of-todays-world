@@ -49,14 +49,14 @@ const noHash = () => "";
 /** Older links pointed at `#chapter-3`; topics took their place. */
 const panelOf = (hash: string) => hash.replace(/^chapter-/, "topic-");
 /**
- * A resource tile is half a subtopic tile minus half the gap, so two of them
- * line up with one subtopic tile:
+ * A resource tile is half a chapter tile minus half the gap, so two of them
+ * line up with one chapter tile:
  * (144 px − 12 px gap) / 2 = 66 px from `sm` up; on phones the columns stack, no pairing needed.
  */
 const RESOURCE_HEIGHT = "h-16 sm:h-[4.125rem]";
 
 /**
- * The topic's two halves side by side: subtopic tiles on the left, "Learn
+ * The topic's two halves side by side: chapter tiles on the left, "Learn
  * more" resource tiles on the right (stacked on narrow screens). A tile opens
  * its panel below both halves; every panel is in the HTML (search engines,
  * print), only the open one is shown, mirrored in the URL hash (`#topic-2`,
@@ -89,7 +89,7 @@ export function DossierExplorer({
     // would drop to <body> once it is hidden — it moves to the new panel instead.
     const from = document.activeElement?.closest<HTMLElement>("[data-dossier-panel]");
     // Show the panel first: a hidden one can't be scrolled to, and the page would
-    // stay where the previous subtopic ended (Previous / Next at its bottom).
+    // stay where the previous chapter ended (Previous / Next at its bottom).
     flushSync(() => setChosen(id));
     window.history.replaceState(null, "", `#${id}`);
     const panel = document.getElementById(id);
@@ -119,7 +119,7 @@ export function DossierExplorer({
     };
   }, [reveal]);
 
-  /** Previous / next subtopic under the open one, as tiles of the same size as above. */
+  /** Previous / next chapter under the open one, as tiles of the same size as above. */
   const stepper = (id: string) => {
     const index = topics.findIndex((topic) => topic.id === id);
     if (index === -1) return null;

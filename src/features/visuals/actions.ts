@@ -14,7 +14,7 @@ import { OWNER_COLUMN } from "./editorial";
 import { VisualInput } from "./schema";
 
 /**
- * Maps & charts of a region, global issue, topic or subtopic: add or change
+ * Maps & charts of a region, global issue, topic or chapter: add or change
  * one, remove one, move one up or down. RLS decides who may (the owner's
  * editors, migration 20261015000100); a write it filters out comes back
  * empty and the user gets a message instead.

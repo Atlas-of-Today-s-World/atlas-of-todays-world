@@ -142,7 +142,7 @@ tokens below. A new look is a new token or a new variant, never a hand-picked va
 // A new look is a variant of the closest component, not a copy.
 <Button variant="patron">Become a patron</Button>
 <Badge tone="warning">Scheduled</Badge>
-<p className={kickerVariants({ tone: "glass" })}>Latest subtopics</p>
+<p className={kickerVariants({ tone: "glass" })}>Latest chapters</p>
 <EmptyNote size="sm" tone="muted">No topics match these filters.</EmptyNote>
 <div className={glassVariants({ kind: "panel" })}>…</div>
 ```

@@ -23,7 +23,7 @@ import {
  * the same rights as the row policies: region / issue texts by article editors
  * over all articles, a country by who edits its profile, a topic by who may
  * write its parts). The form posts each event's fields under the same names in
- * page order (as the subtopics editor does) and its sources as JSON.
+ * page order (as the chapters editor does) and its sources as JSON.
  */
 export async function saveTimeline(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const owner = TimelineOwner.safeParse({

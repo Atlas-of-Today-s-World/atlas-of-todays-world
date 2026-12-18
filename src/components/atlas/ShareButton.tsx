@@ -22,7 +22,7 @@ const isAbort = (error: unknown) => error instanceof DOMException && error.name 
  * "Share" on a country, region, global issue or topic page. Phones get the
  * system share sheet (Web Share API); elsewhere the link is copied and a short
  * note, announced to screen readers, confirms it. `hash` shares one part of
- * the page (a subtopic) rather than its top; `tone="dark"` keeps the note
+ * the page (a chapter) rather than its top; `tone="dark"` keeps the note
  * readable over a photo.
  */
 export function ShareButton({

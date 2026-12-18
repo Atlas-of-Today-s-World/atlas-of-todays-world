@@ -11,21 +11,21 @@ CHECKs; when a limit here and the code differ, the code wins — fix this file i
 |---|---|---|
 | Title | 200 | required |
 | Summary | 600 | first sentence defines the subject |
-| Summary bullets | 5 × 300 | one per line; topics and subtopics |
+| Summary bullets | 5 × 300 | one per line; topics and chapters |
 | Slug | 120 | `a-z`, `0-9`, single hyphens; locked once published |
 | Countries | 60 | ISO3 codes |
 | Header photo credit | 300 | `cover_credit` |
 | Reading time | 1–180 minutes | optional |
 | Body | 400,000 (HTML, after sanitizing) | |
-| Subtopics | 12 per topic | `MAX_CHAPTERS` |
-| Subtopic body | 200,000 (HTML) | illustration credit 300 |
-| Subtopic audio | 50 MB | MP3, M4A/AAC, Ogg/Opus, WAV, FLAC |
+| Chapters | 12 per topic | `MAX_CHAPTERS` |
+| Chapter body | 200,000 (HTML) | illustration credit 300 |
+| Chapter audio | 50 MB | MP3, M4A/AAC, Ogg/Opus, WAV, FLAC |
 | "Learn more" tiles | 24 per topic, 200 links in total | tile label 60, description 200, photo credit 300 |
 | Topic FAQ | 20 questions; question 300, answer 2,000 | shown as FAQPage structured data |
 | Search title / description | 70 / 170 | SEO & GEO tab (`atlas-seo`) |
 | Keywords | 12 × 60 | |
 | "In short" summary | 800 | visible block at the top (`atlas-geo`) |
-| Topic section labels | 40 | "Subtopics", "Learn more" overrides |
+| Topic section labels | 40 | "Chapters", "Learn more" overrides |
 
 ### Portraits (`src/features/portraits/schema.ts`)
 
@@ -57,7 +57,7 @@ CHECKs; when a limit here and the code differ, the code wins — fix this file i
 
 ### Rich text
 
-Allowed in topic, subtopic, profile and page bodies (`src/lib/security/sanitize.ts`): headings
+Allowed in topic, chapter, profile and page bodies (`src/lib/security/sanitize.ts`): headings
 H2–H4, paragraphs, quotes, lists, bold, italic, links, code, horizontal rule, tables, figures with
 captions, images (`src`, `alt`, `title`, `width`, `height`), superscript and subscript. Anything
 else is removed on save. Links get `rel="noopener noreferrer"` automatically.
@@ -99,7 +99,7 @@ when you changed it. ShareAlike licences bind derivatives; NoDerivatives forbids
 - Clarification: `Clarification (16 October 2026): This section now states that the figure covers
   registered refugees only.`
 
-Place the note at the end of the article body (or of the affected subtopic) as its own paragraph
+Place the note at the end of the article body (or of the affected chapter) as its own paragraph
 in italics. Keep it for the life of the article.
 
 ## 5. Review cadence (suggested)

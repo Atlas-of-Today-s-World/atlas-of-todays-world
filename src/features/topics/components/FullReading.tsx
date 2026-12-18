@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 
 /**
- * An opened subtopic starts with its Overview box; the whole text waits under
+ * An opened chapter starts with its Overview box; the whole text waits under
  * "Full Reading". The text is in the HTML all along (search engines, find in
  * page once open) — this only shows it. A link to something inside it
  * (`#note-3`) opens it too.
@@ -18,7 +18,7 @@ export function FullReading({
   overview: ReactNode;
   /** The button's text ("Full Reading"). */
   label: string;
-  /** The subtopic's whole text. */
+  /** The chapter's whole text. */
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);

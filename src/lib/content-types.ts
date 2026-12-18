@@ -163,7 +163,7 @@ export interface RegionDossier {
 
 /**
  * One visual of a "Maps & charts" carousel (region, global issue, topic,
- * subtopic), already checked: an embed's URL is its provider's canonical
+ * chapter), already checked: an embed's URL is its provider's canonical
  * frame URL, an image's an https URL.
  */
 export type VisualItem = {

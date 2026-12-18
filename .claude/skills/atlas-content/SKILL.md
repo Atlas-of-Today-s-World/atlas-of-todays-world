@@ -1,7 +1,7 @@
 ---
 name: atlas-content
 title: Content and editorial quality
-description: How to write, source, illustrate and publish content in the Atlas of Today's World encyclopedia — regions, global issues, countries, topics with subtopics, news, timelines, FAQ, key-fact cards, site pages and UI texts. Use when drafting or editing any text in the admin, checking a draft before approval, citing sources, adding photos or credits, choosing a title or URL, scheduling a publication or fixing an error.
+description: How to write, source, illustrate and publish content in the Atlas of Today's World encyclopedia — regions, global issues, countries, topics with chapters, news, timelines, FAQ, key-fact cards, site pages and UI texts. Use when drafting or editing any text in the admin, checking a draft before approval, citing sources, adding photos or credits, choosing a title or URL, scheduling a publication or fixing an error.
 roles: [editor, admin-user]
 ---
 
@@ -26,18 +26,18 @@ and for AI agents drafting text for them.
 | Region portrait (9 regions) | `/region/<slug>` | [Regions & countries](https://atlas-of-todays-world.vercel.app/admin/regions) |
 | Global issue, or custom region (a group of countries) | `/global-issue/<slug>` | [Global issues](https://atlas-of-todays-world.vercel.app/admin/global-issues) |
 | Country profile and facts | `/country/<slug>` | [Regions & countries](https://atlas-of-todays-world.vercel.app/admin/regions) → the country |
-| Topic (encyclopedia dossier) with subtopics | `/topics/<slug>` | [Topics & news](https://atlas-of-todays-world.vercel.app/admin/content) (kind "Topic") |
+| Topic (encyclopedia dossier) with chapters | `/topics/<slug>` | [Topics & news](https://atlas-of-todays-world.vercel.app/admin/content) (kind "Topic") |
 | News article | `/news/<slug>` | [Topics & news](https://atlas-of-todays-world.vercel.app/admin/content) (kind "News article") |
 | Author profile (bio, positionality statement) | `/authors/<slug>` | [Author profiles](https://atlas-of-todays-world.vercel.app/admin/authors) |
 | Site pages: about, privacy, terms, accessibility | `/about` … | [Site pages](https://atlas-of-todays-world.vercel.app/admin/pages) |
 | UI texts (buttons, headings, labels) | everywhere | [UI texts](https://atlas-of-todays-world.vercel.app/admin/site/texts) |
-| Home page pinned subtopics | `/` | [Home page](https://atlas-of-todays-world.vercel.app/admin/home) |
+| Home page pinned chapters | `/` | [Home page](https://atlas-of-todays-world.vercel.app/admin/home) |
 
 - **Topic** (`entries.kind = "entry"`): title, summary, up to 5 summary bullets, category, region or
   global issue, countries, header photo with credit, author, body. The editor has tabs (`?tab=`):
-  Article, Subtopics (max 12, `MAX_CHAPTERS`), Timeline, Maps & charts, Learn more (max 24 tiles,
+  Article, Chapters (max 12, `MAX_CHAPTERS`), Timeline, Maps & charts, Learn more (max 24 tiles,
   200 links), SEO & GEO (with the FAQ, max 20 questions).
-- **Subtopic** (`entry_chapters`): title, up to 5 summary bullets, body, illustration with credit,
+- **Chapter** (`entry_chapters`): title, up to 5 summary bullets, body, illustration with credit,
   optional audio. It gets the anchor `#topic-N` on the topic page.
 - **Portrait sections** of a region or global issue: intro, key-fact cards (`portrait_metrics`),
   resources, FAQ, timeline, Maps & charts. Up to 50 items per list.
@@ -111,7 +111,7 @@ and for AI agents drafting text for them.
 
 - Use only images you may republish: your own, public domain, Creative Commons (not ND if you crop),
   or Unsplash. Check the licence on the file page, not on a search result.
-- Fill the credit field every time (header photo, subtopic illustration, tile photo, region and issue
+- Fill the credit field every time (header photo, chapter illustration, tile photo, region and issue
   hero). Credit the **author**, then the source and licence: "Jane Doe / Wikimedia Commons, CC BY-SA 4.0
   (cropped)". Unsplash needs no credit by law; give "Name / Unsplash" anyway.
 - Upload JPEG, PNG, WebP or AVIF up to 3 MB (no SVG). Audio up to 50 MB.

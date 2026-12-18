@@ -7,7 +7,7 @@ import { useScrollFrame } from "@/lib/use-scroll-frame";
 
 /**
  * Thin accent line right under the header bar showing how far the page (with
- * the open subtopic) has been read. Purely visual (`aria-hidden`); it follows
+ * the open chapter) has been read. Purely visual (`aria-hidden`); it follows
  * the scroll without any transition, so reduced motion needs nothing extra.
  * The sticky holder has no height, so the page below does not move.
  */

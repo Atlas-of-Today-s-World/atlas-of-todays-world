@@ -33,7 +33,7 @@ export const Colour: Story = {
   render: () => <PhotoTile href={HREF} background="#1f3a5f" title={TITLE} className="h-36" />,
 };
 
-/** Subtopic tile of a topic: larger, raised, outlined while its panel is open. */
+/** Chapter tile of a topic: larger, raised, outlined while its panel is open. */
 export const SubtopicActive: Story = {
   render: () => (
     <PhotoTile
@@ -66,7 +66,7 @@ export const OnTheMap: Story = {
   ),
 };
 
-/** Next subtopic: a button, the label chip on top, content on the right. */
+/** Next chapter: a button, the label chip on top, content on the right. */
 export const Stepper: Story = {
   render: () => (
     <PhotoTile

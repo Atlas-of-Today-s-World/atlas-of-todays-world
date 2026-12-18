@@ -96,7 +96,7 @@ export const routes = {
   issue: (slug: string) => `${P.issue}/${slug}`,
   /** A global issue's page full width. */
   issueFull: (slug: string) => fullView(`${P.issue}/${slug}`),
-  /** An encyclopedia entry; `anchor` opens one of its subtopics. */
+  /** An encyclopedia entry; `anchor` opens one of its chapters. */
   entry: (slug: string, anchor?: string | null) => withAnchor(`${P.entries}/${slug}`, anchor),
   author: (slug: string) => `${P.author}/${slug}`,
   /** One open position and its application form. */
@@ -196,7 +196,7 @@ export const adminRoutes = {
   approvals: `${ADMIN}/approvals`,
   /** URL redirects by id. */
   redirects: records(`${ADMIN}/redirects`),
-  /** The home page's pinned subtopics. */
+  /** The home page's pinned chapters. */
   homePage: `${ADMIN}/home`,
   /** Editable site pages (about, privacy…) by slug. */
   sitePages: records(`${ADMIN}/pages`),

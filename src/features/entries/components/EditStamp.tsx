@@ -5,8 +5,8 @@ const by = (names: Record<string, string>, person?: string | null) =>
   person ? (names[person] ?? "a former team member") : null;
 
 /**
- * "Created … by … · Last edited … by …" — for a topic and each of its subtopics.
- * The database stamps both on every save (a subtopic only when it changed).
+ * "Created … by … · Last edited … by …" — for a topic and each of its chapters.
+ * The database stamps both on every save (a chapter only when it changed).
  */
 export function EditStamp({
   createdAt,

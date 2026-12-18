@@ -31,7 +31,7 @@ Region and issue pages build metadata with `groupMetadata(kind)` in
 GEO summary or the summary points), `image[]`, `datePublished`, `dateModified`, `inLanguage`,
 `isAccessibleForFree`, `author`, `publisher` (`/#organization`), `mainEntityOfPage`,
 `articleSection`, `keywords`, `wordCount`, `about` (countries with Wikidata `sameAs`),
-`contentLocation` (region), `citation[]` (the dossier's resources), `hasPart[]` (subtopics, with
+`contentLocation` (region), `citation[]` (the dossier's resources), `hasPart[]` (chapters, with
 audio), `copyrightHolder`.
 
 Author target shape (after the affiliation field exists):

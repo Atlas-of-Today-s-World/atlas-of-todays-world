@@ -25,7 +25,7 @@ import { routes } from "@/config/routes";
  * full-width page like a topic (owner's request of 2026-10-16): the photo
  * header with the trail Atlas › Global issues › kind, title, subtitle, summary
  * and Share; then the editors' intro, its countries as links, the key facts,
- * the topics written about it as "Subtopics" tiles (or the invitation to write
+ * the topics written about it as "Entries" tiles (or the invitation to write
  * the first one), and the rest of its portrait — timeline, maps & charts,
  * sources, FAQ, the call for support. The globe waits in its corner window
  * with the issue's countries lit (issue mode), turned to them without zooming.

@@ -1,6 +1,6 @@
 /**
  * Placeholder of a full-width article while it loads (a topic, a global
- * issue): the photo header and a row of subtopic tiles. The frame around it
+ * issue): the photo header and a row of chapter tiles. The frame around it
  * is the FullPage layout's.
  */
 export function FullPageSkeleton() {

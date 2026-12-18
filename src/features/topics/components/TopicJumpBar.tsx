@@ -13,7 +13,7 @@ import type { TopicTileData } from "./DossierExplorer";
 /**
  * Compact chapters bar on phones (the tiles and Previous / Next suffice on
  * wider screens): sticks under the header once the reader has scrolled past
- * the subtopic tiles (`after`), shows the open subtopic and opens a list to
+ * the chapter tiles (`after`), shows the open chapter and opens a list to
  * jump to another one. It goes away again before the end of its section. The
  * sticky holder has no height, so the page below does not move.
  */
@@ -25,9 +25,9 @@ export function TopicJumpBar({
   onChoose,
 }: {
   topics: TopicTileData[];
-  /** The open panel (may be a "Learn more" tile, then no subtopic is current). */
+  /** The open panel (may be a "Learn more" tile, then no chapter is current). */
   open: string | null;
-  /** Shown when no subtopic is open: the heading of the subtopic tiles. */
+  /** Shown when no chapter is open: the heading of the chapter tiles. */
   heading: string;
   /** The tiles: the bar appears once they are above it. */
   after: RefObject<HTMLElement | null>;

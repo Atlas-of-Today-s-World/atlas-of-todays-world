@@ -71,11 +71,11 @@ export interface EntryChapter {
   illustrationCredit?: string;
   /** Tile colour when there is no photo. */
   tileBackground?: string;
-  /** Day the subtopic last changed (ISO date). */
+  /** Day the chapter last changed (ISO date). */
   updated?: string;
   /** Audio version of the chapter — the player shows only when it exists. */
   audio?: string;
-  /** Maps & charts at the end of the opened subtopic (none in a preview). */
+  /** Maps & charts at the end of the opened chapter (none in a preview). */
   visuals: VisualItem[];
 }
 
@@ -132,7 +132,7 @@ export interface Encyclopedia extends Entry {
   seo: EntrySeo;
   /** The topic's timeline (after its intro); null = no events, nothing shown. */
   timeline: Timeline | null;
-  /** The topic's maps & charts (after the timeline, before the subtopics; none in a preview). */
+  /** The topic's maps & charts (after the timeline, before the chapters; none in a preview). */
   visuals: VisualItem[];
 }
 
@@ -174,7 +174,7 @@ export interface EditableEntry extends EditorialRow {
 
 /** A chapter in the editor (order = position). */
 export interface EditableChapter {
-  /** Kept across saves, so the subtopic keeps who created it and when. */
+  /** Kept across saves, so the chapter keeps who created it and when. */
   id?: string;
   title: string;
   overview: string;

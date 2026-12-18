@@ -97,7 +97,7 @@ equivalent.**
 
 ### "Maps & charts" visuals
 
-- One table `visuals` (ADR-027) for four owners: region, global issue, topic, subtopic
+- One table `visuals` (ADR-027) for four owners: region, global issue, topic, chapter
   (`VISUAL_OWNERS`). Kinds: `embed`, `image`, `map` (`src/features/visuals/constants.ts`).
   Public: `components/visuals/VisualsCarousel`; admin: `components/admin/VisualsEditor`.
 - Every visual has a **title** (≤ 200) that states the takeaway, not the topic ("Half of Sudan's

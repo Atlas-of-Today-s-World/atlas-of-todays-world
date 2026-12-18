@@ -91,7 +91,7 @@ describe("override validation", () => {
   });
 
   it("placeholder parity: none missing, none added", () => {
-    expect(overrideProblem("article.showTopic", "Subtopic {number}")?.message).toMatch(
+    expect(overrideProblem("article.showTopic", "Chapter {number}")?.message).toMatch(
       /\{number\}, \{title\}/,
     );
     expect(overrideProblem("article.showTopic", "{number} {title} {extra}")?.field).toBe("value");

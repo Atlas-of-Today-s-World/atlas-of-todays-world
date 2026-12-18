@@ -119,7 +119,7 @@ const canDelete = can(access.permissions, "news", "d");
 
 ### Maps & charts editor
 
-- One editor for every owner (region, global issue, topic, subtopic): `VisualsEditor`
+- One editor for every owner (region, global issue, topic, chapter): `VisualsEditor`
   (`src/components/admin/VisualsEditor.tsx`) = a `DataTable` of visuals (move, edit, delete) plus
   `VisualForm` below; `?visual=<id>` opens one in the form.
 - The page passes the Server Actions in (`VISUAL_ACTIONS` from `features/visuals/admin`), plus
@@ -160,7 +160,7 @@ const canDelete = can(access.permissions, "news", "d");
   lacks it; ask a permission admin ([Roles & permissions](https://atlas-of-todays-world.vercel.app/admin/roles)).
 - **Write a topic:** [New topic](https://atlas-of-todays-world.vercel.app/admin/content/new?kind=entry).
   Fill the Key points box on the Article tab and In short on the SEO & GEO tab first; they are what
-  readers see before the long text. Then Subtopics, Timeline, Maps & charts, Learn more.
+  readers see before the long text. Then Chapters, Timeline, Maps & charts, Learn more.
 - **Save often.** Unsaved changes are kept only in this browser as a safety net.
 - **Publish:** Submit for approval, or Approve and publish / Schedule publication if your role
   approves. Share a draft with someone outside the team with a preview link. Publishing rules and

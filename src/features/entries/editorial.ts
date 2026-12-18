@@ -65,7 +65,7 @@ export async function getEditableEntry(id: string): Promise<EditableEntry | null
   };
 }
 
-/** "Who and when" of a topic and its subtopics, with the editors' names. */
+/** "Who and when" of a topic and its chapters, with the editors' names. */
 interface EditStamps {
   created_at: string;
   created_by: string | null;

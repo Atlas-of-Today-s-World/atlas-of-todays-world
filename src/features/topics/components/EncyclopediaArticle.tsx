@@ -111,7 +111,7 @@ export async function EncyclopediaArticle({
               />
             </div>
           ) : null}
-          {/* Its maps & charts next, still before the subtopics. */}
+          {/* Its maps & charts next, still before the chapters. */}
           {item.visuals.length ? (
             <VisualsCarousel
               items={item.visuals}
@@ -340,7 +340,7 @@ async function TopicPanel({ chapter, index }: { chapter: Chapter; index: number 
 }
 
 /**
- * A subtopic's overview: its paragraphs (a blank line between them in the
+ * A chapter's overview: its paragraphs (a blank line between them in the
  * admin), then the key points. A lone key point reads as a paragraph.
  */
 function Overview({ text, points }: { text: string; points: string[] }) {
@@ -368,7 +368,7 @@ function Overview({ text, points }: { text: string; points: string[] }) {
   );
 }
 
-/** A subtopic's whole text and its maps & charts. */
+/** A chapter's whole text and its maps & charts. */
 function ChapterText({ chapter, id }: { chapter: Chapter; id: string }) {
   return (
     <>
@@ -389,7 +389,7 @@ function TilePanel({ tile }: { tile: LearnMoreTile }) {
   const titleId = `${tileId(tile)}-title`;
   return (
     <section aria-labelledby={titleId} className="mt-12">
-      {/* Focusable from script, like a subtopic's heading. */}
+      {/* Focusable from script, like a chapter's heading. */}
       <h2
         id={titleId}
         tabIndex={-1}

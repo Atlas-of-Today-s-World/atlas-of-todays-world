@@ -147,7 +147,7 @@ export function groupPortraitPage(kind: GroupKind, view: GroupView = "rail") {
       countries,
     });
 
-    // What an issue is the subject of: its entries (on its page as "Subtopics").
+    // What an issue is the subject of: its entries (on its page as "Entries").
     const subjectOf =
       kind === "issue"
         ? topics.items.map((item) => ({
