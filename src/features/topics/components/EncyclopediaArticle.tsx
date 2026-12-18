@@ -31,7 +31,8 @@ import type {
   LearnMoreTile,
 } from "@/features/entries/types";
 import { PlaceLinks } from "./ArticleFrame";
-import { AuthorCard, AuthorPhoto } from "./AuthorCard";
+import { AuthorBackground, AuthorCard, AuthorPhoto } from "./AuthorCard";
+import { CHEVRON, SUMMARY } from "./collapsible";
 import { DossierExplorer } from "./DossierExplorer";
 import { FullReading } from "./FullReading";
 import { OpenOnHash } from "./OpenOnHash";
@@ -50,11 +51,6 @@ const tileId = (tile: LearnMoreTile) => `learn-${tile.slug}`;
 
 /** Profiles set into the chapters' texts, by profile id. */
 type SectionAuthors = Encyclopedia["sectionAuthors"];
-
-/** Collapsible `<summary>` bar (44 px target); the arrow rotates with the state. */
-const SUMMARY =
-  "flex min-h-(--touch-min) cursor-pointer list-none items-center gap-2 text-[13px] font-medium text-[var(--color-link)] [&::-webkit-details-marker]:hidden";
-const CHEVRON = "size-4 transition-transform group-open:rotate-180";
 
 /**
  * Encyclopedia entry presented as a dossier on a full-width page (FullPage),
@@ -546,23 +542,7 @@ async function AuthorBio({ author, id }: { author: EntryAuthor; id: string }) {
           {author.bio}
         </p>
       </div>
-      {author.positionality ? (
-        <>
-          <h3 className={`mt-5 ${kickerVariants()}`}>{t.positionality}</h3>
-          <p className="mt-2 text-[13.5px] leading-relaxed whitespace-pre-line text-[var(--color-ink-soft)]">
-            {author.positionality}
-          </p>
-        </>
-      ) : null}
-      {author.worksHtml ? (
-        <>
-          <h3 className={`mt-5 ${kickerVariants()}`}>{t.selectedWorks}</h3>
-          <SafeHtml
-            className="prose-atlas prose-compact mt-2 text-[13.5px] text-[var(--color-ink-soft)]"
-            html={author.worksHtml}
-          />
-        </>
-      ) : null}
+      <AuthorBackground author={author} />
       {author.slug ? (
         <Link
           href={routes.author(author.slug)}
