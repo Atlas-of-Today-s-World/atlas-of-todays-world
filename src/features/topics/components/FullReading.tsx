@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
  * An opened chapter starts with its Overview box; the whole text waits under
  * "Full Reading". The text is in the HTML all along (search engines, find in
  * page once open) — this only shows it. A link to something inside it
- * (`#note-3`) opens it too.
+ * (`#note-3`) opens it too, with the folded list the target may sit in.
  */
 export function FullReading({
   overview,
@@ -31,12 +31,24 @@ export function FullReading({
       const target = id ? textRef.current?.querySelector(`#${CSS.escape(id)}`) : null;
       if (!target) return;
       setOpen(true);
+      const folded = target.closest("details");
+      if (folded) folded.open = true;
       // After the text shows: only then does the target have a place to scroll to.
       requestAnimationFrame(() => target.scrollIntoView({ block: "start" }));
     };
+    // The same citation clicked again, its list folded meanwhile: the hash doesn't change.
+    const text = textRef.current;
+    const onClick = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (link?.hash && link.hash === window.location.hash) openOnHash();
+    };
     openOnHash();
     window.addEventListener("hashchange", openOnHash);
-    return () => window.removeEventListener("hashchange", openOnHash);
+    text?.addEventListener("click", onClick);
+    return () => {
+      window.removeEventListener("hashchange", openOnHash);
+      text?.removeEventListener("click", onClick);
+    };
   }, []);
 
   return (

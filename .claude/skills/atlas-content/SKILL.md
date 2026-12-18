@@ -89,6 +89,7 @@ and for AI agents drafting text for them.
   the source in the sentence or add a numbered note.
 - A numbered note jumps to the full reference: `<sup><a href="#ch1-ref-2">2</a></sup>` in the text,
   `<li id="ch1-ref-2">` in the chapter's list of references. The editor keeps both, it has no button for them.
+  End the chapter with a heading "References" and the list: the page folds it away, a citation opens it.
 - An entry by several people has one author and up to 12 co-authors (profiles, Article tab). All bios
   are shown at the end.
 - Prefer primary data sources for numbers (UN agencies, World Bank, national statistics offices,

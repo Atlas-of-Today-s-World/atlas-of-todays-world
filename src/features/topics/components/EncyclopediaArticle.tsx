@@ -18,6 +18,7 @@ import type { Atlas } from "@/features/geography/types";
 import { format } from "@/lib/i18n/messages";
 import { getRequestLocale, getT } from "@/lib/i18n/request";
 import { formatLongDate } from "@/lib/format";
+import { splitReferences } from "@/lib/text/references";
 import { cssBackgroundImage, safeUrl } from "@/lib/security/urls";
 import { PHOTO_WIDTH } from "@/lib/images";
 import type {
@@ -391,11 +392,25 @@ function Overview({ text, points }: { text: string; points: string[] }) {
   );
 }
 
-/** A chapter's whole text and its maps & charts. */
-function ChapterText({ chapter, id }: { chapter: Chapter; id: string }) {
+/**
+ * A chapter's whole text, its closing "References" folded away (a numbered
+ * citation in the text opens them, see FullReading), and its maps & charts.
+ */
+async function ChapterText({ chapter, id }: { chapter: Chapter; id: string }) {
+  const t = (await getT()).article;
+  const { body, references } = splitReferences(chapter.html);
   return (
     <>
-      {chapter.html ? <SafeHtml className="prose-atlas mt-6" html={chapter.html} /> : null}
+      {body ? <SafeHtml className="prose-atlas mt-6" html={body} /> : null}
+      {references ? (
+        <details className="group mt-8 border-y border-[var(--color-line)] py-2">
+          <summary className={SUMMARY}>
+            {t.references}
+            <ChevronDown aria-hidden className={CHEVRON} />
+          </summary>
+          <SafeHtml className="prose-atlas mt-3" html={references} />
+        </details>
+      ) : null}
       {chapter.visuals.length ? (
         <VisualsCarousel items={chapter.visuals} variant="inline" id={`${id}-maps`} />
       ) : null}
