@@ -1,5 +1,4 @@
 import { ChevronDown, LayoutGrid } from "lucide-react";
-import Link from "@/components/i18n/Link";
 import { kickerVariants } from "@/components/atlas/kicker";
 import { SafeHtml } from "@/components/atlas/SafeHtml";
 import { TilePhoto } from "@/components/atlas/PhotoTile";
@@ -15,7 +14,7 @@ import { FaqList } from "@/components/portrait/sections";
 import { Timeline } from "@/components/portrait/Timeline";
 import { VisualsCarousel } from "@/components/visuals/VisualsCarousel";
 import type { Atlas } from "@/features/geography/types";
-import { localePath } from "@/lib/i18n/config";
+import { cn } from "@/lib/cn";
 import { format } from "@/lib/i18n/messages";
 import { getRequestLocale, getT } from "@/lib/i18n/request";
 import { formatLongDate } from "@/lib/format";
@@ -195,10 +194,9 @@ async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }
   const t = (await getT()).article;
   const locale = getRequestLocale();
   const author = item.authorProfile;
-  // A preview knows no profile address: without the bio at the end the byline is plain text.
-  const profileHref = author?.slug && localePath(locale, routes.author(author.slug));
-  const atEnd = author && authorsAtEnd(item).includes(author);
-  const authorHref = atEnd ? `#${AUTHOR_ID}` : profileHref;
+  // The byline leads to the bio at the end of the page; without one it is plain text.
+  const toBio = author && authorsAtEnd(item).includes(author);
+  const Byline = toBio ? "a" : "span";
   const faces = [...(author ? [author] : []), ...item.coauthors].flatMap(({ name, photo }) => {
     const image = cssBackgroundImage(photo, PHOTO_WIDTH.avatar);
     return image ? [{ name, image }] : [];
@@ -225,9 +223,12 @@ async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }
 
         <div className="flex flex-col items-start gap-2 md:col-start-2">
           {author ? (
-            <a
-              href={authorHref}
-              className="-ml-1 flex min-h-(--touch-min) items-center gap-3 rounded-full pr-3 pl-1 transition hover:bg-white/10"
+            <Byline
+              href={toBio ? `#${AUTHOR_ID}` : undefined}
+              className={cn(
+                "-ml-1 flex min-h-(--touch-min) items-center gap-3 rounded-full pr-3 pl-1",
+                toBio && "transition hover:bg-white/10",
+              )}
             >
               {faces.length ? (
                 <span className="flex shrink-0 -space-x-4">
@@ -250,7 +251,7 @@ async function EntryHeader({ item, atlas }: { item: Encyclopedia; atlas: Atlas }
                     })
                   : format(t.by, { author: author.name })}
               </span>
-            </a>
+            </Byline>
           ) : item.author ? (
             <span className="text-[13px] font-medium text-white">
               {format(t.by, { author: item.author })}
@@ -524,8 +525,7 @@ function TilePanel({ tile }: { tile: LearnMoreTile }) {
 
 /** Author bio with positionality statement and works (collapsible, target of the header link). */
 async function AuthorBio({ author, id }: { author: EntryAuthor; id: string }) {
-  const messages = await getT();
-  const t = messages.article;
+  const t = (await getT()).article;
   return (
     <details
       id={id}
@@ -543,15 +543,6 @@ async function AuthorBio({ author, id }: { author: EntryAuthor; id: string }) {
         </p>
       </div>
       <AuthorBackground author={author} />
-      {author.slug ? (
-        <Link
-          href={routes.author(author.slug)}
-          rel="author"
-          className="mt-4 flex min-h-(--touch-min) items-center text-[13px] font-medium text-[var(--color-link)] hover:underline"
-        >
-          {format(messages.authorPage.articles, { name: author.name })}
-        </Link>
-      ) : null}
     </details>
   );
 }
