@@ -56,8 +56,8 @@ export async function generateMetadata({
     description: author.bio || format(t.description, { name: author.name }),
     image: author.photo,
     type: "profile",
-    // A profile without published articles is thin: reachable, not indexed.
-    noindex: !articles.length,
+    // A profile without an indexed article is thin (or a model example): reachable, not indexed.
+    noindex: articles.every((item) => item.noindex),
   });
 }
 
