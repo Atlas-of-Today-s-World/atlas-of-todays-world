@@ -10,7 +10,7 @@ import { HtmlFrame } from "./HtmlFrame";
 
 /**
  * "Maps & charts" — the carousel of visuals of a region, a global issue, a
- * topic or a subtopic, the same everywhere: one visual at a time with
+ * topic or a chapter, the same everywhere: one visual at a time with
  * previous / next arrows and dots (Rail `pages`: swipe on touch, ←/→ on the
  * keyboard), its title, caption and source under it. Embedded charts load
  * only when they come near the viewport (EmbedFrame); so do custom maps,
@@ -18,7 +18,7 @@ import { HtmlFrame } from "./HtmlFrame";
  *
  * `variant="section"`: a page section (portrait, topic page) — a "Maps &
  * charts" pill, a centred heading and lead, like the timeline. `"inline"`: a
- * block inside a subtopic panel, with a small heading.
+ * block inside a chapter panel, with a small heading.
  */
 export async function VisualsCarousel({
   items,
@@ -33,7 +33,7 @@ export async function VisualsCarousel({
   title?: string;
   lead?: string;
   variant?: "section" | "inline";
-  /** Anchor of the block (unique on the page: subtopics need their own). */
+  /** Anchor of the block (unique on the page: chapters need their own). */
   id?: string;
   className?: string;
 }) {

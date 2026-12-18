@@ -46,7 +46,7 @@ a screen reader or a 320 px phone cannot use.
 - Esc closes the innermost thing: an open dialog or menu first, then the panel (`ContentRail`).
   Page-wide shortcuts must ignore keys that belong to a field, dialog or menu (`belongsToField`
   in `src/lib/keyboard.ts`).
-- When content appears, focus moves to it (`ContentRail` focuses the panel on open; a subtopic
+- When content appears, focus moves to it (`ContentRail` focuses the panel on open; a chapter
   heading is `tabIndex={-1}` so Previous / Next can land on it). When it closes, focus returns to
   the trigger.
 - Use the existing widgets; they implement the WAI-ARIA patterns:

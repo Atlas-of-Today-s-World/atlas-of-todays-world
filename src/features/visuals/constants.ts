@@ -2,7 +2,7 @@
 
 /**
  * Whose visuals: a region, a global issue (incl. a custom region), a topic
- * (entries of kind 'entry') or one of its subtopics (entry_chapters) — the
+ * (entries of kind 'entry') or one of its chapters (entry_chapters) — the
  * CHECK `visuals_owner_kind_check` (migration 20261015000100).
  */
 export const VISUAL_OWNERS = ["region", "issue", "entry", "chapter"] as const;

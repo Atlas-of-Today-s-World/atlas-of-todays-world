@@ -21,7 +21,7 @@ import { parseMapSpec } from "./map-spec";
  * the site only ever serves it sandboxed, on its own (lib/visual-html.ts).
  */
 
-/** The owner's key: a region / issue slug, a topic's or subtopic's id. */
+/** The owner's key: a region / issue slug, a topic's or chapter's id. */
 const KEY: Record<VisualOwnerKind, z.ZodType<string>> = {
   region: z.string().regex(SLUG).max(120),
   issue: z.string().regex(SLUG).max(120),

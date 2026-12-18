@@ -39,7 +39,7 @@ export const CHAPTER_HTML_MAX = 200_000;
 export const BODY_TOO_LONG = "The text is too long.";
 export const CHAPTER_TOO_LONG = "The chapter text is too long.";
 
-/** Section label of a topic ("Subtopics", "Learn more"); empty = the template's. */
+/** Section label of a topic ("Chapters", "Learn more"); empty = the template's. */
 const sectionLabel = text(40).default("");
 
 /** Text with one item per line → list of non-empty lines (trim removes CR). */
@@ -90,7 +90,7 @@ export type EntryInput = z.infer<typeof EntryInput>;
 
 /** Entry chapter — limits matching the `entry_chapters` table. */
 export const ChapterInput = z.object({
-  /** Kept so the subtopic keeps its "created by / when" (empty for a new one). */
+  /** Kept so the chapter keeps its "created by / when" (empty for a new one). */
   id: z.preprocess(blankToUndefined, uuid.optional()),
   title: requiredText(200),
   /** Plain-text paragraphs (blank line between) in the Overview box. */

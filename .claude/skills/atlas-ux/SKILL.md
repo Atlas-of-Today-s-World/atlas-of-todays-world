@@ -1,7 +1,7 @@
 ---
 name: atlas-ux
 title: UX (reader experience)
-description: How readers move through Atlas of Today's World and what every public screen must give them - globe, panel and full-page navigation, long-form topics with subtopics and timelines, answer-first blocks, loading/empty/error states, support and volunteer calls to action, sharing, URL state and phone behaviour. Use when designing or changing a public page, flow, panel, menu, empty state, call to action, share or filter, or anything a reader clicks.
+description: How readers move through Atlas of Today's World and what every public screen must give them - globe, panel and full-page navigation, long-form topics with chapters and timelines, answer-first blocks, loading/empty/error states, support and volunteer calls to action, sharing, URL state and phone behaviour. Use when designing or changing a public page, flow, panel, menu, empty state, call to action, share or filter, or anything a reader clicks.
 roles: [designer, frontend, editor]
 ---
 
@@ -57,18 +57,18 @@ for every long-form type:
 3. **In short**: the answer in a few sentences (`seo.geoSummary`, max 800 chars).
 4. **Key points**: up to 5 bullets (`summaryPoints`; the schema allows 5).
 5. Intro text, then the timeline (`Timeline`), then Maps & charts (`VisualsCarousel`).
-6. Subtopic cards with the open subtopic below (`DossierExplorer`), then Learn more tiles.
+6. Chapter cards with the open chapter below (`DossierExplorer`), then Learn more tiles.
 7. FAQ (`FaqList`), author bio, end links (`ArticleEnd`).
 
 - Answer first: the In short block and the key points come before any long text. Each
-  subtopic opens with its own summary points. Wording rules are in `atlas-content`; the In short
+  chapter opens with its own summary points. Wording rules are in `atlas-content`; the In short
   text is also the GEO summary (`atlas-geo`).
 - A block with no data is not rendered at all (no timeline, no visuals, no FAQ → nothing, no
   empty heading). The one deliberate exception is the zero-topics invitation below.
-- Subtopics have stable anchors `#topic-N` (`routes.topic(slug, "topic-N")`). Opening one writes
+- Chapters have stable anchors `#topic-N` (`routes.topic(slug, "topic-N")`). Opening one writes
   the hash (`OpenOnHash`), so it can be shared and reloaded. Never change the anchor scheme.
 - Show published and updated dates as `<time dateTime>`; show "Updated" only when it differs.
-  Subtopics show their own updated date.
+  Chapters show their own updated date.
 - Reading aids are `ReadingProgress` (sticky under the header, `UNDER_HEADER_BAR`) and, on phones,
   `TopicJumpBar`. Do not add another sticky bar.
 - Timelines run oldest to newest in one `Rail` (limits: `atlas-content`).
@@ -89,7 +89,7 @@ for every long-form type:
 - No indicator for waits under about 1 s. A skeleton must match the final layout; never ship a
   frame with an empty middle.
 - Design every new view for four data states: empty, one item, typical, very long (long country
-  names, 12 subtopics `MAX_CHAPTERS`, 24 tiles `MAX_TILES`).
+  names, 12 chapters `MAX_CHAPTERS`, 24 tiles `MAX_TILES`).
 - Show "no results" only after loading has finished.
 - Every error and 404 screen offers a way back or forward (`ErrorState` `action` / `backLabel`).
 
@@ -114,14 +114,14 @@ for every long-form type:
 
 - One component: `ShareButton` (`components/atlas/ShareButton.tsx`). Phones get the system share
   sheet, other devices copy the link and see an announced "Link copied".
-- Pass `hash` to share one subtopic; `tone="dark"` over photos.
+- Pass `hash` to share one chapter; `tone="dark"` over photos.
 - No Share on secret preview links: `EncyclopediaArticle` shows it only when the public page
   passes `share`.
 
 ### URL state and Back
 
 - Everything a reader would share or return to lives in the URL: filters and search on index
-  pages (`useUrlParams` / `setUrlParams` in `components/atlas/url-filters.ts`), the open subtopic
+  pages (`useUrlParams` / `setUrlParams` in `components/atlas/url-filters.ts`), the open chapter
   (`#topic-N`), the search query (`routes.searchFor(q)`).
 - Static index pages render the full list on the server and narrow it in the browser. Do not read
   `searchParams` in their server render; that makes the route dynamic (`atlas-architecture`).
@@ -144,7 +144,7 @@ for every long-form type:
 ```tsx
 // A place with no topics invites the reader to write the first one.
 <NoTopicsCta count={topicCount} place={place.name} />
-// Share one subtopic of a topic page.
+// Share one chapter of a topic page.
 <ShareButton title={chapter.title} hash={`topic-${index + 1}`} />
 // Index page filter kept in the URL (client component).
 const params = useUrlParams();
@@ -156,7 +156,7 @@ setUrlParams({ category: next || null });
 - [ ] The page sits in one of the three levels; close, Esc and breadcrumbs lead somewhere sensible.
 - [ ] Long-form content opens with In short and key points; empty blocks are not rendered.
 - [ ] Loading, empty, error and very-long states exist and were checked.
-- [ ] Shareable state (filters, open subtopic, query) is in the URL; Back restores scroll.
+- [ ] Shareable state (filters, open chapter, query) is in the URL; Back restores scroll.
 - [ ] Calls to action name the outcome; nothing is added beside `FloatingActions`.
 - [ ] Checked at 320 px and on a touch device; nothing depends on hover.
 - [ ] Reader-facing text comes from `en.json` via `getT()` / `useMessages()`.

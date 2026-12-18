@@ -43,14 +43,14 @@ export interface ChapterVisuals {
   visuals: EditableVisual[];
 }
 
-/** A topic's own visuals and each saved subtopic's, in the subtopics' order. */
+/** A topic's own visuals and each saved chapter's, in the chapters' order. */
 export async function topicVisualsForEdit(entryId: string) {
   const supabase = await createServerClient();
   const [topic, chapters] = await Promise.all([
     visualsForEdit("entry", entryId),
     supabase.from("entry_chapters").select("id, title").eq("entry_id", entryId).order("position"),
   ]);
-  const list = rowsOf(chapters, "visuals: subtopics");
+  const list = rowsOf(chapters, "visuals: chapters");
   const rows = list.length
     ? (rowsOf(
         await supabase
@@ -62,7 +62,7 @@ export async function topicVisualsForEdit(entryId: string) {
           )
           .order("position")
           .order("id"),
-        "visuals: subtopics' visuals",
+        "visuals: chapters' visuals",
       ) as unknown as (VisualRow & { chapter_id: string })[])
     : [];
   return {

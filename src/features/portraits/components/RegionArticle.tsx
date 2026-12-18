@@ -27,7 +27,7 @@ import { routes } from "@/config/routes";
  * The photo header carries the trail Atlas › Countries and regions › Region,
  * the name, the tagline and the Atlas summary; the body then runs the editors'
  * intro, the countries, the key facts, the topics written about the region as
- * "Subtopics" tiles, and the rest of the portrait — timeline, maps & charts,
+ * "Entries" tiles, and the rest of the portrait — timeline, maps & charts,
  * sources, FAQ, the call for support. It ends bottom-left with Back to Atlas.
  *
  * Key facts are the editors' sourced cards only: regional averages confused

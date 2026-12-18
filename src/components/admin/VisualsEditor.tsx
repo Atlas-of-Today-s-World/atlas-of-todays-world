@@ -33,7 +33,7 @@ export interface VisualsActions {
 
 /**
  * "Maps & charts" of one owner — a region, a global issue, a topic or a
- * subtopic — in the admin, the same everywhere: the visuals in their order
+ * chapter — in the admin, the same everywhere: the visuals in their order
  * (DataTable: move up / down, edit, delete) and a form below to add one, or
  * to change the one picked with "Edit" (`editing`, the page's `?visual=`).
  * Readers page through them as one carousel, so "Add map or chart" stays in

@@ -346,5 +346,5 @@ export const STATUS_LABEL: Record<EntryStatus, string> = {
   planned: "Scheduled",
 };
 
-/** Longest subtopic Overview (DB `entry_chapters_overview_length`). */
+/** Longest chapter Overview (DB `entry_chapters_overview_length`). */
 export const CHAPTER_OVERVIEW_MAX = 3000;

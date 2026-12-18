@@ -19,7 +19,7 @@ export default async function NewEntryPage() {
     <>
       <PageHeader
         title="New entry"
-        lead="The entry is created as your draft with the default template's resource tiles; add subtopics and links after saving. It goes live only after approval."
+        lead="The entry is created as your draft with the default template's resource tiles; add chapters and links after saving. It goes live only after approval."
       />
       <EntryForm entry={null} authors={authors} groups={groups} {...options} />
     </>

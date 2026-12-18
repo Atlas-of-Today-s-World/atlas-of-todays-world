@@ -41,7 +41,7 @@ export const metadata: Metadata = { title: "Edit entry" };
 /** Sections of a dossier's editor, one per tab (`?tab=`). */
 const TABS = [
   { key: "article", label: "Article" },
-  { key: "topics", label: "Subtopics" },
+  { key: "topics", label: "Chapters" },
   { key: "timeline", label: "Timeline" },
   { key: "visuals", label: "Maps & charts" },
   { key: "learn-more", label: "Learn more" },
@@ -179,7 +179,7 @@ export default async function EditEntryPage({
                     editing={typeof visual === "string" ? visual : undefined}
                     canEdit
                     title="Maps & charts of the entry"
-                    lead="A carousel after the entry's introduction and timeline, before its subtopics — one chart or map at a time, in this order. Paste a chart's embed code or link from Datawrapper, Flourish, Our World in Data or the World Bank data site."
+                    lead="A carousel after the entry's introduction and timeline, before its chapters — one chart or map at a time, in this order. Paste a chart's embed code or link from Datawrapper, Flourish, Our World in Data or the World Bank data site."
                   />
                   {visuals.chapters.map((chapter, index) => (
                     <VisualsEditor
@@ -191,13 +191,13 @@ export default async function EditEntryPage({
                       mapGroups={mapGroups}
                       editing={typeof visual === "string" ? visual : undefined}
                       canEdit
-                      title={`Subtopic ${index + 1}: ${chapter.title}`}
-                      lead="Shown at the end of this subtopic when it is opened."
+                      title={`Chapter ${index + 1}: ${chapter.title}`}
+                      lead="Shown at the end of this chapter when it is opened."
                     />
                   ))}
                   {!visuals.chapters.length ? (
                     <p className="text-[13px] text-[var(--color-ink-muted)]">
-                      Each subtopic gets its own maps & charts here once it is saved in Subtopics.
+                      Each chapter gets its own maps & charts here once it is saved in Chapters.
                     </p>
                   ) : null}
                 </>

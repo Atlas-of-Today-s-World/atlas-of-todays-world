@@ -13,7 +13,7 @@ import { clampFeaturedCount, FEATURED_COUNT } from "./config";
 
 /**
  * The home page belongs to two permission sections: `news` (its editors pinned
- * the subtopics before the map listed the newest entries) and `site` (site
+ * the chapters before the map listed the newest entries) and `site` (site
  * content); either one is enough — the same rule as the RLS policy of
  * home_settings.
  */

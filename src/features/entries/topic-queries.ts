@@ -41,7 +41,7 @@ export interface ChapterRow {
   audio_url: string | null;
   tile_background?: string | null;
   updated_at?: string;
-  /** The subtopic's maps & charts. */
+  /** The chapter's maps & charts. */
   visuals?: VisualRow[];
 }
 

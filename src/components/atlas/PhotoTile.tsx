@@ -164,7 +164,7 @@ export type PhotoTileProps = AsLink | AsButton | AsBox;
 /**
  * The one photo tile of the Atlas: a photo (or the admin's colour, or ink)
  * under one dark shade, with a small kicker and the title at its foot. Used by
- * the subtopic and resource tiles of a topic, Previous / Next, related topics
+ * the chapter and resource tiles of a topic, Previous / Next, related topics
  * and entries in a portrait, the tiles over the home map and the admin
  * preview. Height and width come from the place (`className`): a grid cell,
  * a rail item, a strip on the map.

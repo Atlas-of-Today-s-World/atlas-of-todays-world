@@ -16,7 +16,7 @@ import { PLACEMENT_COLUMNS, pingSearchEngines, refresh, refreshEntry } from "./r
 /**
  * Editing an article itself: save, group, delete, restore from history. Status
  * transitions are in `workflow-actions.ts`, the parts below the article form
- * (subtopics, tiles, learn more, FAQ, SEO) in `parts-actions.ts`.
+ * (chapters, tiles, learn more, FAQ, SEO) in `parts-actions.ts`.
  */
 
 /**

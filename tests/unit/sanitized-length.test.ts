@@ -67,7 +67,7 @@ describe("rich text is measured after sanitizing", { timeout: 30_000 }, () => {
     expect(signedIn).not.toHaveBeenCalled();
   });
 
-  it("saveChapters: names the subtopic whose text grows past the limit", async () => {
+  it("saveChapters: names the chapter whose text grows past the limit", async () => {
     const { saveChapters } = await import("@/features/entries/parts-actions");
     const data = form({ entry_id: entryId });
     for (const body of ["<p>Short.</p>", linksUpTo(CHAPTER_HTML_MAX)]) {
@@ -78,7 +78,7 @@ describe("rich text is measured after sanitizing", { timeout: 30_000 }, () => {
     const result = await saveChapters({ ok: false }, data);
     expect(result).toEqual({
       ok: false,
-      error: "Subtopic 2, text: The chapter text is too long.",
+      error: "Chapter 2, text: The chapter text is too long.",
     });
     expect(signedIn).not.toHaveBeenCalled();
   });
