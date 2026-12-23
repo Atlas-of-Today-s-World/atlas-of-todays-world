@@ -145,11 +145,12 @@ Every signal (title, canonical, sitemap, JSON-LD, dates) comes from one helper i
   Fonts: Manrope TTFs in `src/assets/fonts` (Satori can't read woff2).
 
 ### Search engines
-- Verify the site in [Google Search Console](https://search.google.com/search-console?resource_id=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F)
-  and [Bing Webmaster Tools](https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F)
-  with the meta tags from env `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION`
-  (`SEZNAM_SITE_VERIFICATION` for Seznam). A `vercel.app` host can't use DNS verification.
-  Submit `/sitemap.xml` in both.
+- [Google Search Console](https://search.google.com/search-console?resource_id=sc-domain%3Aatlasoftodaysworld.org)
+  holds the domain property `atlasoftodaysworld.org`, verified by a DNS TXT record on 2026-12-23
+  (never delete it) with `/sitemap.xml` submitted, so `GOOGLE_SITE_VERIFICATION` can stay empty.
+- Verify the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F)
+  with the meta tag from env `BING_SITE_VERIFICATION` (`SEZNAM_SITE_VERIFICATION` for Seznam)
+  and submit `/sitemap.xml` there too.
 - IndexNow: `notifyIndexNow(paths)` (`src/lib/seo/indexnow.ts`) runs after publish, update or
   delete in entry and portrait actions (once per URL per 15 min; only in production with
   `INDEXNOW_KEY`). A new public content type calls it from its save action, with changed URLs only.
@@ -215,7 +216,7 @@ Found on the live site; fix by the rules above.
    explains the editorial process.
 7. The home page repeats ten full `Dataset` nodes; keep them on `/view/*` and reference by `@id`.
 8. IndexNow is off in production (`/indexnow-key.txt` returns 404: `INDEXNOW_KEY` not set) and no
-   Google/Bing verification meta is served. Set the env vars in the Vercel project.
+   Bing verification meta is served. Set the env vars in the Vercel project.
 9. Legacy tags (`meta keywords`, `WebSite/SearchAction`, Speakable; geo tags see `atlas-geo`)
    are harmless; don't extend them.
 

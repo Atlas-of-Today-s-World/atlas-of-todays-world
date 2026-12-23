@@ -79,8 +79,8 @@ Limits: 50,000 URLs and 50 MB per file; split before reaching them.
 ## Tools and deep links
 
 - Google Search Console (Performance, Pages, Sitemaps):
-  [property](https://search.google.com/search-console?resource_id=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F),
-  [Sitemaps report](https://search.google.com/search-console/sitemaps?resource_id=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F).
+  [property](https://search.google.com/search-console?resource_id=sc-domain%3Aatlasoftodaysworld.org),
+  [Sitemaps report](https://search.google.com/search-console/sitemaps?resource_id=sc-domain%3Aatlasoftodaysworld.org).
 - Bing Webmaster Tools:
   [site dashboard](https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F)
   (also IndexNow status and the AI Performance report).

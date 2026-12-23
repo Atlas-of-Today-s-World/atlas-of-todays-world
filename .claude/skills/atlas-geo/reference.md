@@ -110,7 +110,7 @@ pronoun openers; no claims the page body doesn't support.
 
 ## Measuring
 
-- [Search Console Performance](https://search.google.com/search-console/performance/search-analytics?resource_id=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F):
+- [Search Console Performance](https://search.google.com/search-console/performance/search-analytics?resource_id=sc-domain%3Aatlasoftodaysworld.org):
   AI Overviews and AI Mode are counted under "Web".
 - [Bing Webmaster Tools](https://www.bing.com/webmasters/home?siteUrl=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F):
   AI Performance report (public preview since February 2026) shows Copilot and Bing AI citations
