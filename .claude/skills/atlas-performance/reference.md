@@ -76,7 +76,7 @@ Expect `x-vercel-cache: HIT` (or `PRERENDER`/`STALE`) and an id starting with `f
 - Vercel Analytics (page views, referrers; cookie-less): [Vercel team](https://vercel.com/atlas-of-today-s-world)
   → project → Analytics.
 - Search Console Core Web Vitals report (field, once traffic is enough):
-  [report](https://search.google.com/search-console/core-web-vitals?resource_id=https%3A%2F%2Fatlas-of-todays-world.vercel.app%2F).
+  [report](https://search.google.com/search-console/core-web-vitals?resource_id=sc-domain%3Aatlasoftodaysworld.org).
 
 ## Investigating a regression
 
